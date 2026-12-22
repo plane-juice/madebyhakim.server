@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Storage
+storage/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+logs/
+
+# Local development files
+update.ps1
+
+# start file
+start.sh
+
