@@ -14,8 +14,7 @@ storage/
 logs/
 
 # Local development files
-update.ps1
+*.ps1
 
-# start file
-start.sh
+
 
