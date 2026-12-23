@@ -6,9 +6,7 @@ require('dotenv').config();
 const PORT = Number(process.env.PORT) ;
 
 
-app.get('/', (req, res) => {
-    express.static('frontend');
-});
+app.use(express.static(path.join(__dirname, 'frontend')));
 
 
   
