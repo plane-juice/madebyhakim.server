@@ -13,10 +13,6 @@ describe('Home server', () => {
         expect(response.status).toBe(200);
     });
 
-    it('GET / should return "working"', async () => {
-        const response = await request(app).get('/');
-
-        expect(response.text).toBe('working');
-    });
+  
 
 });

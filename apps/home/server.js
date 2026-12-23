@@ -7,7 +7,7 @@ const PORT = Number(process.env.PORT) ;
 
 
 app.get('/', (req, res) => {
-    res.send('working');
+    express.static('frontend');
 });
 
 
