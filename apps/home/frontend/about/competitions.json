@@ -1,0 +1,70 @@
+[
+  {
+    "title": "International Mathematics Competition Singapore (IMCS) 2025 - Bronze Medal",
+    "period": "1–4 Agustus 2025",
+    "logo": "../icons/imcs.png",
+    "logoAlt": "Example competition logo",
+    "content": [
+     
+      {
+        "type": "image",
+        "src": "imgs/IMCS.png",
+        "alt": "imcs"
+      }
+    ],
+    "links": [
+      
+    
+    ]
+  },
+  {
+    "title": "IKLC 2024 & 2026 - Gold Medal",
+    "period": "Year or date range",
+    "logo": "../icons/iklc.png",
+    "logoAlt": "Example competition logo",
+    "content": [
+      {
+        "type": "image",
+        "src": "imgs/IKLCLarge.png",
+        "alt": "iklc"
+      }
+    ],
+    "links": [
+     
+    ]
+  },
+  {
+    "title": "IKSC 2024 - Bronze Medal",
+    "period": "Year or date range",
+    "logo": "imgs/IKSCSmall.png",
+    "logoAlt": "Example competition logo",
+    "content": [
+     
+    ],
+    "links": [
+    
+    ]
+  },
+  {
+    "title": "Optika 2025 - Provincial Finalist",
+    "period": "Year or date range",
+    "logo": "imgs/optika.png",
+    "logoAlt": "Example competition logo",
+    "content": [
+    ],
+    "links": [
+     
+    ]
+  },
+  {
+    "title": "Esolio 2024",
+    "period": "Year or date range",
+    "logo": "imgs/esolio.png",
+    "logoAlt": "Example competition logo",
+    "content": [
+    ],
+    "links": [
+      
+    ]
+  }
+]
