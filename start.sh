@@ -34,7 +34,8 @@ for APP in "${APPS[@]}"; do
 
     FOUND=$((FOUND + 1))
 
-    APP_NAME="$ENV:$(basename "$APP")"
+    APP_TYPE="$(basename "$(dirname "${APP%/}")")"
+    APP_NAME="$ENV:$APP_TYPE:$(basename "$APP")"
 
     echo ""
     echo "Starting $APP_NAME..."
