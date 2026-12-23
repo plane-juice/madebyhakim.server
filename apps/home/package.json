@@ -1,12 +1,17 @@
 {
-  "name": "Home app",
+  "name": "home-app",
   "version": "1.0.0",
-  "description": "Simple Express.js test server",
+  "description": "Home app Express server",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "vitest": "^4.0.0"
   }
 }
