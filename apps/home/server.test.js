@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest';
 import request from 'supertest';
 import app from './server.js';
 
+
 describe('Home server', () => {
 
     it('GET / should return status 200', async () => {
