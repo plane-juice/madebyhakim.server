@@ -1,13 +1,14 @@
 
 const express = require('express');
-
+const path = require('path');
 const app = express();
-const PORT = 3000;
+require('dotenv').config();
+
+const PORT = Number(process.env.PORT) ;
 
 
-app.get('/', (req, res) => {
-    res.send('working');
-});
+app.use(express.static(path.join(__dirname, 'frontend')));
+
 
   
 // Export the app for testing

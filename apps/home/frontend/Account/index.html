@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Account | madebyhakim.io</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="../icons/favicon.png">
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #f5f7fa;
+      --surface: #fff;
+      --text: #202733;
+      --muted: #596273;
+      --accent: #147d70;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--background);
+      color: var(--text);
+      background-image: radial-gradient(rgba(32, 39, 51, 0.1) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      height: 4.5rem;
+      padding: 0 clamp(1rem, 5vw, 3.5rem);
+      border-bottom: 1px solid rgba(32, 39, 51, 0.08);
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: var(--text);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 2rem;
+      height: 2rem;
+      object-fit: contain;
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      margin-left: auto;
+    }
+
+    .site-nav > a {
+      color: inherit;
+      font-size: 0.9rem;
+      font-weight: 550;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .site-nav > a:hover,
+    .dropdown a:hover {
+      color: var(--accent);
+    }
+
+    .menu {
+      position: relative;
+      display: none;
+    }
+
+    .menu-toggle {
+      display: grid;
+      width: 2.5rem;
+      height: 2.5rem;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: none;
+      color: inherit;
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
+    .menu-toggle:hover {
+      background: rgba(127, 127, 127, 0.12);
+    }
+
+    .dropdown {
+      position: absolute;
+      top: calc(100% + 0.25rem);
+      right: 0;
+      z-index: 2;
+      width: 10rem;
+      overflow: hidden;
+      border: 1px solid rgba(217, 224, 232, 0.7);
+      border-radius: 0.6rem;
+      background: var(--surface);
+      box-shadow: 0 0.6rem 1.5rem rgba(0, 0, 0, 0.15);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-0.5rem);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .menu.open .dropdown {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .dropdown a {
+      display: block;
+      padding: 0.65rem 0.9rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .dropdown a:hover {
+      background: rgba(20, 125, 112, 0.1);
+    }
+
+    main {
+      max-width: 900px;
+      margin: auto;
+      padding: 1.25rem;
+    }
+
+    .account-main {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin-bottom: 1.875rem;
+      padding: 1.5rem;
+      border-radius: 1rem;
+      background: var(--surface);
+      box-shadow: 0 0.75rem 2rem rgba(32, 39, 51, 0.1);
+    }
+
+    .pfp-container {
+      position: relative;
+      flex-shrink: 0;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    .pfp-bg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px;
+      border-radius: 50%;
+      background: #e5e9ef;
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-align: center;
+    }
+
+    #pfp {
+      position: relative;
+      z-index: 1;
+      width: 120px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    #pfp:hover {
+      opacity: 0.2;
+    }
+
+    .account-info {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .account-info h2 {
+      margin: 0 0 6px;
+    }
+
+    .account-info p {
+      margin: 4px 0;
+      color: var(--muted);
+    }
+
+    /* Connected panels */
+    .connected-title {
+      margin-bottom: 12px;
+    }
+
+    .connected-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .connected-card {
+      max-width: 100%;
+      margin: 0.625rem 0;
+      padding: 1rem;
+      border-radius: 0.875rem;
+      background: var(--surface);
+      box-shadow: 0 0.4rem 1rem rgba(32, 39, 51, 0.08);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .connected-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(0,0,0,0.12);
+    }
+
+    .connected-card h4 {
+      margin: 0 0 6px;
+    }
+
+    .connected-card p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    footer {
+      margin-top: 50px;
+      padding: 20px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #666;
+    }
+    .connected-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.connected-logo {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.connected-title {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.connected-meta p {
+  margin: 2px 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.menu-toggle:focus-visible,
+.site-nav a:focus-visible,
+.dropdown a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 560px) {
+  .site-nav > a {
+    display: none;
+  }
+
+  .menu {
+    display: block;
+  }
+}
+
+@media (max-width: 500px) {
+  .account-main {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .account-info {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+  </style>
+ </head>
+<body>
+<header>
+  <a class="brand" href="/">
+    <img class="brand-mark" src="../icons/favicon.png" alt="">
+    <span>madebyhakim.io</span>
+  </a>
+  <nav class="site-nav" aria-label="Main navigation">
+    <a href="/">Home</a>
+    <a href="#" onclick="LogOut(); return false;">Log out</a>
+    <div class="menu">
+      <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="account-menu" onclick="toggleMenu(event)">
+        <span aria-hidden="true">⋮</span>
+      </button>
+      <div class="dropdown" id="account-menu">
+        <a href="/">Home</a>
+        <a href="#" onclick="LogOut(); return false;">Log out</a>
+      </div>
+    </div>
+  </nav>
+</header>
+
+
+<main id="main">
+
+  <!-- Main account panel -->
+  <section class="account-main">
+      
+    <div class="pfp-container" onclick="changeProfilePicture()">
+  <div class="pfp-bg"><strong>Change Profile Picture</strong></div>
+  <img id="pfp"  alt="Profile picture">
+</div>
+
+    <div class="account-info">
+      <h2 id="display_name"></h2>
+      <p id="handle"><strong>Handle:</strong></p>
+      <p id="email"><strong>Email:</strong> </p>
+      <p id="member_since"><strong>Member since:</strong> </p>
+    </div>
+  </section>
+
+  <!-- Connected accounts / services -->
+  <h3 class="connected-title">Linked Accounts</h3>
+<div class="connected-grid" id="connectedGrid"></div>
+
+
+  
+  
+
+</main>
+<script>
+  function changeProfilePicture() {
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "image/jpeg";
+  input.click();
+
+  input.addEventListener("change", async () => {
+    let file = input.files[0];
+    if (!file) return;
+
+    if (file.type !== "image/jpeg") {
+      alert("Only JPG images are allowed");
+      return;
+    }
+
+    // Resize if over 256 KiB
+    if (file.size > 256 * 1024) {
+      file = await resizeImage(file);
+    }
+
+    const formData = new FormData();
+    formData.append("pfp", file);
+
+    try {
+      const res = await fetch("/api/UploadPFP", {
+        method: "POST",
+        body: formData
+      });
+
+      const data = await res.json();
+
+      if (data.success) {
+        document.getElementById("pfp").src = URL.createObjectURL(file);
+      } else {
+        alert(data.error || "Upload failed");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Upload error");
+    }
+
+    input.value = "";
+  });
+}
+function resizeImage(file) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      img.src = reader.result;
+    };
+
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+
+      const MAX_SIZE = 512; // max width/height in px
+      let { width, height } = img;
+
+      if (width > height && width > MAX_SIZE) {
+        height *= MAX_SIZE / width;
+        width = MAX_SIZE;
+      } else if (height > MAX_SIZE) {
+        width *= MAX_SIZE / height;
+        height = MAX_SIZE;
+      }
+
+      canvas.width = width;
+      canvas.height = height;
+      ctx.drawImage(img, 0, 0, width, height);
+
+      // Try lowering quality until under 256 KiB
+      let quality = 0.9;
+
+      function exportBlob() {
+        canvas.toBlob(
+          (blob) => {
+            if (blob.size <= 256 * 1024 || quality <= 0.5) {
+              resolve(
+                new File([blob], file.name, { type: "image/jpeg" })
+              );
+            } else {
+              quality -= 0.1;
+              exportBlob();
+            }
+          },
+          "image/jpeg",
+          quality
+        );
+      }
+
+      exportBlob();
+    };
+
+    reader.readAsDataURL(file);
+  });
+}
+function createLinkedCard({ logo, title, meta }) {
+  const card = document.createElement("div");
+  card.className = "connected-card";
+
+  card.innerHTML = `
+    <div class="connected-header">
+      <img class="connected-logo" src="${logo}" alt="${title} logo">
+      <h4 class="connected-title">${title}</h4>
+    </div>
+    <div class="connected-meta">
+      ${meta.map(line => `<p>${line}</p>`).join("")}
+    </div>
+  `;
+
+  return card;
+}
+
+async function LoadLinkedAccounts(accountData){
+    console.log(accountData.connectedServices.booklog)
+       const grid = document.getElementById("connectedGrid");
+    for(data of accountData.connectedServices.booklog){
+        let card =createLinkedCard({
+    logo: "https://booklog.madebyhakim.io/images/logo.png",
+    title: `<strong style=''> Booklog: ${data.name} <button>⋮</button> </strong>`,
+    meta: [
+      `<strong>Books:</strong> ${data.books}`,
+      `<strong>Avarage Book Rating:</strong> ${data.avg_rating|| 0}`,
+      `<strong>Books Borrowed:</strong> ${data.books_borrowed}`,
+      `<strong>Created at:</strong> ${data.created_at}`,
+    ]
+  });
+  const dropdown = document.createElement('div')
+  button= card.children[0].children[1].children[0].children[0];
+  Object.assign(button.style,{
+      background:"none",
+      border:"none",
+      borderRadius:"0.3rem",
+      transition:"background 0.3s"
+  })
+
+
+Object.assign(dropdown.style, {
+  position: 'absolute',
+  top: '100%',
+  left: '0',
+  background: 'white',
+  padding: '0.5rem 0.75rem',
+  maxWidth: '12rem',
+  borderRadius: '0.5rem',
+  boxShadow: '0 10px 30px rgba(0,0,0,.12)',
+  transformOrigin: 'top left',
+  transform: 'scale(0.95)',
+  opacity: '0',
+  pointerEvents: 'none',
+  transition: 'transform 0.2s ease, opacity 0.2s ease'
+})
+
+let open = false
+
+button.style.position = 'relative'
+button.appendChild(dropdown)
+
+dropdown.innerHTML = '<p>hello</p>'
+
+button.onclick = () => {
+  open = !open
+
+  if (open) {
+    dropdown.style.transform = 'scale(1)'
+    dropdown.style.opacity = '1'
+    dropdown.style.pointerEvents = 'auto'
+  } else {
+    dropdown.style.transform = 'scale(0.95)'
+    dropdown.style.opacity = '0'
+    dropdown.style.pointerEvents = 'none'
+  }
+}
+
+
+  button.onmouseover=()=>{
+      button.style.background='rgba(200,200,200,0.4)'
+  }
+ button.onmouseout =()=>{
+      button.style.background='none'
+  }
+grid.appendChild(
+  card
+);
+
+    }
+ 
+if(document.getElementsByClassName("connected-grid").length==0){
+    document.getElementById('main').innerHTML+=`
+    <h2 style="text-align:center;width:100%;padding-top:60px;color:grey;"> <strong>No Linked Accounts</strong></h2>
+    `
+}
+}
+
+  (async ()=>{const res = await fetch("/api/Me", {
+  method: "POST",
+  credentials: "include"
+})
+
+const accountData = await res.json()
+//LoadLinkedAccounts(accountData)
+if(accountData.signed_in==false||accountData.error)
+     return  window.location = "/signIn?signed_out"
+ 
+      
+     // Display plain text values
+document.getElementById("display_name").textContent = accountData.display_name;
+
+// Use innerHTML for labels with <strong>
+document.getElementById("handle").innerHTML = "<strong>Handle:</strong> " + accountData.handle;
+document.getElementById("email").innerHTML = "<strong>Email:</strong> " + accountData.email;
+
+// Get created_at from account data
+const createdDate = new Date(accountData.created_at);
+
+// Format: "2 December 2025 at 12:12 PM"
+const options = {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+  hour12: true
+};
+const formattedDate = createdDate.toLocaleString('en-GB', options); // en-GB gives day-month-year order
+
+// Calculate "days ago"
+
+const now = new Date();
+
+// Normalize both dates to midnight
+const createdMidnight = new Date(
+  createdDate.getFullYear(),
+  createdDate.getMonth(),
+  createdDate.getDate()
+);
+
+const nowMidnight = new Date(
+  now.getFullYear(),
+  now.getMonth(),
+  now.getDate()
+);
+
+// Difference in days (calendar-based)
+const diffDays = Math.floor(
+  (nowMidnight - createdMidnight) / (1000 * 60 * 60 * 24)
+);
+ // convert to days
+
+const daysAgo = diffDays === 0 ? 'Today' : diffDays === 1 ? '1 day ago' : `${diffDays} days ago`;
+
+// Combine nicely
+const humanReadable = `${formattedDate}, ${daysAgo}`;
+
+// Insert into HTML
+document.getElementById("member_since").innerHTML =
+  "<strong>Member since:</strong> " + humanReadable;
+
+      document.getElementById("pfp").src = "/api/GetPFP/" + accountData.handle;
+      
+      
+  })()
+
+  function toggleMenu(e) {
+  e.stopPropagation();
+    const menu = document.querySelector(".menu");
+    const button = menu.querySelector(".menu-toggle");
+    const isOpen = menu.classList.toggle("open");
+    button.setAttribute("aria-expanded", String(isOpen));
+  }
+
+  document.addEventListener("click", () => {
+    const menu = document.querySelector(".menu");
+    menu.classList.remove("open");
+    menu.querySelector(".menu-toggle").setAttribute("aria-expanded", "false");
+  });
+ async function LogOut(){
+       await  fetch("/api/LogOut",{
+          credentials:"include",method:"POST"
+      })
+      window.location='/signIn'
+      return;
+  }
+</script>
+<footer>
+  © 2025 madebyhakim · built by me
+</footer>
+
+</body>
+</html>

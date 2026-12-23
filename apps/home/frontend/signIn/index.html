@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="../icons/favicon.png">
+  <title>Sign In / Sign Up | MadeByHakim</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #f5f7fa;
+      --surface: #fff;
+      --text: #202733;
+      --muted: #596273;
+      --accent: #147d70;
+      --accent-hover: #10675d;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      background-color: var(--background);
+      background-image: radial-gradient(rgba(32, 39, 51, 0.1) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--text);
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      height: 4.5rem;
+      padding: 0 clamp(1rem, 5vw, 3.5rem);
+      border-bottom: 1px solid rgba(32, 39, 51, 0.08);
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: var(--text);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 2rem;
+      height: 2rem;
+      object-fit: contain;
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      margin-left: auto;
+    }
+
+    .site-nav a {
+      color: inherit;
+      font-size: 0.9rem;
+      font-weight: 550;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .site-nav a:hover {
+      color: var(--accent);
+    }
+
+    .container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: calc(100vh - 4.5rem);
+      min-height: calc(100dvh - 4.5rem);
+      padding: 2rem 1.25rem;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 400px;
+      padding: 1.5rem;
+      border-radius: 1rem;
+      background: var(--surface);
+      box-shadow: 0 0.75rem 2rem rgba(32, 39, 51, 0.1);
+    }
+
+    .tabs {
+      display: flex;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid rgba(32, 39, 51, 0.12);
+    }
+
+    .tab {
+      flex: 1;
+      text-align: center;
+      padding: 0.75rem;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      font-weight: bold;
+    }
+
+    .tab.active {
+      border-bottom-color: var(--accent);
+      color: var(--accent);
+    }
+
+    #code-inputs {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.625rem;
+    }
+
+    #code-inputs input {
+      min-width: 0;
+      text-align: center;
+      font-size: 1.125rem;
+    }
+
+    #signup-error,
+    #signin-error {
+      color: #b42318;
+      font-size: 0.875rem;
+    }
+
+    form {
+      display: none;
+    }
+
+    form.active {
+      display: block;
+    }
+
+    label {
+      display: block;
+      margin-top: 0.9375rem;
+      font-size: 0.875rem;
+    }
+
+    input {
+      width: 100%;
+      margin-top: 0.3125rem;
+      padding: 0.7rem 0.75rem;
+      border: 1px solid #cbd2dc;
+      border-radius: 0.5rem;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    input:focus-visible {
+      border-color: var(--accent);
+      outline: 2px solid rgba(20, 125, 112, 0.2);
+    }
+
+    button {
+      width: 100%;
+      margin-top: 1.25rem;
+      padding: 0.7rem 0.75rem;
+      border: 0;
+      border-radius: 0.5rem;
+      background: var(--accent);
+      color: white;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .password-wrapper {
+      position: relative;
+      width: 100%;
+    }
+
+    .password-wrapper input {
+      padding-right: 3rem;
+    }
+
+    .toggle-btn,
+    .toggle-btn:hover {
+      position: absolute;
+      top: 50%;
+      right: 0.5rem;
+      width: 2rem;
+      height: 2rem;
+      margin: 0;
+      padding: 0.25rem;
+      transform: translateY(-50%);
+      background: transparent;
+      opacity: 0.65;
+    }
+
+    .toggle-btn:hover {
+      opacity: 1;
+    }
+
+    .toggle-btn img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    @media (max-width: 480px) {
+      .brand {
+        gap: 0.4rem;
+        font-size: 0.9rem;
+      }
+
+      .card {
+        padding: 1.25rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a class="brand" href="/">
+      <img class="brand-mark" src="../icons/favicon.png" alt="">
+      <span>madebyhakim.io</span>
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="/">Home</a>
+    </nav>
+  </header>
+  <!-- Card -->
+  <div class="container">
+    <div class="card">
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <div class="tab active" onclick="showTab('signin')">Log In</div>
+        <div class="tab" onclick="showTab('signup')">Sign Up</div>
+      </div>
+
+    <form id="signin" class="active" method="post" onsubmit="handleSignIn(event)">
+  <label>Email</label>
+  <input type="email" id="signin-email" name="email" autocomplete="email" required />
+  <label>Password</label>
+  <div class="password-wrapper">
+    <input type="password" id="signin-password" name="password" autocomplete="current-password" required />
+    <button type="button" class="toggle-btn" onclick="togglePassword('signin-password', this)">
+      <img class="showTextButton" src="eye.png">
+    </button>
+  </div>
+  <button type="submit" class="submit-button">Log In</button>
+  <p id="signin-error"></p>
+</form>
+
+
+<form id="signup" onsubmit="handleGetCode(event)">
+  <label>Email</label>
+  <input type="email" id="signup-email" required />
+
+  <div id="signup-credentials">
+  <label>Password</label>
+<div class="password-wrapper">
+  <input type="password" id="signup-password" oninput="checkPasswords()" required 
+  />
+  <button type="button" class="toggle-btn" onclick="togglePassword('signup-password', this)"><img class="showTextButton" src="eye.png"></button>
+</div>
+
+<label>Confirm Password</label>
+<div class="password-wrapper">
+  <input type="password" id="signup-password-confirm" oninput="checkPasswords()" required />
+  <button type="button" class="toggle-btn" onclick="togglePassword('signup-password-confirm', this)"><img class="showTextButton" src="eye.png"></button>
+</div>
+
+
+  <button type="submit" id="get-code-btn" class="#submit-button" disabled>Get Code</button>
+  </div>
+
+  <button type="button" id="enter-code-btn" onclick="showCodeEntry()">Enter Code</button>
+
+  <div id="code-section" style="display:none;">
+    <label>Enter 6-digit code</label>
+    <div id="code-inputs">
+      <input maxlength="1" />
+      <input maxlength="1" />
+      <input maxlength="1" />
+      <input maxlength="1" />
+      <input maxlength="1" />
+      <input maxlength="1" />
+    </div>
+  </div>
+
+  <p id="signup-error" ></p>
+</form>
+
+
+    </div>
+  </div>
+
+  <script>
+      (async()=>{
+      const res = await fetch("/api/Me", {
+  method: "POST",
+  credentials: "include"
+});
+if (!params.get("signed_out")) {
+const data = await res.json()
+console.log(data)
+if(data.id)
+      window.location = "/Account"
+       
+}
+    } )()
+      function togglePassword(id, btn) {
+  const input = document.getElementById(id);
+  input.type = input.type === "password" ? "text" : "password";
+}
+function checkPasswords() {
+  const p1 = document.getElementById("signup-password").value;
+  const p2 = document.getElementById("signup-password-confirm").value;
+  const btn = document.getElementById("get-code-btn");
+  const error = document.getElementById("signup-error");
+
+  if (!p1 || !p2) {
+    btn.disabled = true;
+    error.textContent = "";
+    return;
+  }
+
+  if (p1 === p2) {
+    btn.disabled = false;
+    error.textContent = "";
+  } else {
+    btn.disabled = true;
+    error.textContent = "Passwords do not match";
+  }
+}
+    function showTab(tabName) {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll("form").forEach(f => f.classList.remove("active"));
+
+      if (tabName === "signin") {
+        document.querySelector(".tab:nth-child(1)").classList.add("active");
+        document.getElementById("signin").classList.add("active");
+      } else {
+        document.querySelector(".tab:nth-child(2)").classList.add("active");
+        document.getElementById("signup").classList.add("active");
+      }
+    }
+ async  function handleSignIn(event) {
+  event.preventDefault(); // stop page reload
+
+  const email = document.getElementById("signin-email").value;
+  const password = document.getElementById("signin-password").value;
+try{
+  const data=await (await fetch("/api/SignIn/",{credentials:"include",method: "POST",body: JSON.stringify({
+    email,
+    password  }),
+  headers: {
+    "Content-type": "application/json; charset=UTF-8"
+  }})).json()
+  if(data.error) document.getElementById("signin-error").textContent=data.error;
+else
+window.location="/Account"
+
+}
+ catch(e){ document.getElementById("signin-error").textContent=e; 
+ }
+}
+
+const codeSection = document.getElementById("code-section");
+const errorText = document.getElementById("signup-error");
+const codeInputs = document.querySelectorAll("#code-inputs input");
+ 
+ async function handleGetCode(event) {
+  event.preventDefault();
+  errorText.textContent = "";
+
+  const email = document.getElementById("signup-email").value;
+  const password = document.getElementById("signup-password").value;
+  const getCodeButton = document.getElementById("get-code-btn");
+  getCodeButton.disabled = true;
+
+  try {
+    const res = await fetch("/api/SignUp", {
+      method: "POST",
+      headers: { "Content-type": "application/json; charset=UTF-8" },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+
+    if (!res.ok || data.error) {
+      errorText.textContent = data.error || "Something went wrong. Try again.";
+      return;
+    }
+
+    showCodeEntry();
+  } catch {
+    errorText.textContent = "Something went wrong. Try again.";
+  } finally {
+    checkPasswords();
+  }
+}
+
+function showCodeEntry() {
+  document.getElementById("signup-credentials").style.display = "none";
+  document.getElementById("enter-code-btn").style.display = "none";
+  codeSection.style.display = "block";
+  codeInputs[0].focus();
+}
+
+// Handle code typing
+codeInputs.forEach((input, index) => {
+  input.addEventListener("input", () => {
+    input.value = input.value.replace(/[^0-9]/g, "");
+
+    if (input.value && index < codeInputs.length - 1) {
+      codeInputs[index + 1].focus();
+    }
+
+    tryConfirmSignup();
+  });
+
+  input.addEventListener("paste", event => {
+    event.preventDefault();
+    const pastedCode = event.clipboardData
+      .getData("text")
+      .replace(/\D/g, "")
+      .slice(0, codeInputs.length);
+
+    codeInputs.forEach((codeInput, codeIndex) => {
+      codeInput.value = pastedCode[codeIndex] || "";
+    });
+
+    if (pastedCode.length === codeInputs.length) {
+      tryConfirmSignup();
+    } else {
+      codeInputs[Math.min(pastedCode.length, codeInputs.length - 1)].focus();
+    }
+  });
+
+  input.addEventListener("keydown", e => {
+    if (e.key === "Backspace" && !input.value && index > 0) {
+      codeInputs[index - 1].focus();
+    }
+  });
+});
+
+function tryConfirmSignup() {
+  const code = Array.from(codeInputs).map(i => i.value).join("");
+  if (code.length !== 6) return;
+
+  const email = document.getElementById("signup-email").value;
+  fetch("/api/ConfirmSignUp", {
+      credentials:"include",
+    method: "POST",
+    headers: { "Content-type": "application/json; charset=UTF-8" },
+    body: JSON.stringify({ email, code })
+  })
+    .then(res => res.json())
+    .then(data => {
+      if (data.error) {
+        errorText.textContent = data.error;
+        return;
+      }
+
+      
+   window.location="/Account"
+
+    })
+    .catch(() => {
+      errorText.textContent = "Confirmation failed. Try again.";
+    });
+}
+  </script>
+
+</body>
+</html>

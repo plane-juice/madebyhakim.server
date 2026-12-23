@@ -1,0 +1,99 @@
+[
+  {
+    "title": "Pratama dan Ketua Dewan Penggalang Putra SMP BMDB",
+    "period": "2024 - 2026",
+    "logo": "imgs/pratamaSmall.png",
+    "logoAlt": "Example organization logo",
+    "content": [
+      {
+        "type": "description",
+        "text": "As Pratama of SMP BMDB, I led both my team and the all the students in various scouting activities."
+      },
+      {
+        "type": "image",
+        "src": "imgs/pratamaLarge1.jpeg",
+        "alt": "Replace with a photo from this experience"
+      },
+      {
+        "type": "image",
+        "src": "../icons/regu.png",
+        "alt": "Replace with a photo from this experience"
+      },
+      {
+        "type": "description",
+        "text": "As a member of the Dewan Penggalang, I was part of Regu Golden Tortoise Beetles. Together, we participated in two major competitions: Smart for Scouts (S4S) and Tiska Galang. Although we didn't receive any awards, the experience gave us valuable opportunities to develop our teamwork and strengthen our scouting skills, including pioneering, Morse code, and semaphore."
+      },
+      {
+        "type": "description",
+        "text": "Throughout my time as a scout, I have allways tried to inspire and motivate others to join the scouting movement. Starting from helping them fill their TKK, teaching them new skills, and leading by example. During my time as Pratama, I learnt how to interact with diffrent people and build trust in an organisation."
+      },
+      {
+        "type": "image",
+        "src": "imgs/pratamaLarge2.png",
+        "alt": "Replace with a photo from this experience"
+      }
+    ],
+    "links": [
+      {
+        "label": "Morse code practice",
+        "url": "../#projects"
+      },
+      {
+        "label": "Semaphore practice",
+        "url": "../#projects"
+      }
+    ]
+  },
+
+  {
+    "title": "Jota Joti 2026",
+    "period": "16 - 18 October 2026",
+    "logo": "imgs/jotajoti.png",
+    "logoAlt": "Example organization logo",
+    "content": [
+      {
+        "type": "description",
+        "text": "Jamboree on the Air (JOTA) and Jamboree on the Internet (JOTI) is an annual international Scouting event organized by the World Organization of the Scout Movement (WOSM). It brings Scouts from around the world together through amateur radio and the internet, allowing them to communicate, exchange experiences, and learn about different cultures. Through this event, I had the opportunity to experience a different side of Scouting, connecting with the wider Scouting community beyond my own school."
+      },
+      {
+        "type": "description",
+        "text": "Participating in JOTA-JOTI gave me valuable experience in communication, collaboration, and engaging with fellow Scouts. These experiences have also helped prepare me for greater responsibilities in Scouting, particularly my aspiration to become Ketua Dewan Ambalan. I believe that the ability to communicate effectively, work with others, and understand different perspectives is essential to becoming a capable leader, and JOTA-JOTI has given me an opportunity to begin developing these qualities."
+      }
+    ],
+    "links": [
+      {
+        "label": "Official Jota Joti website",
+        "url": "https://jotajoti.info/"
+      }
+    ]
+  },
+    {
+    "title": "A2 KEY for Schools Cambridge - Grade A",
+    "period": "27 September 2026",
+    "logo": "imgs/cambridge.png",
+    "logoAlt": "Example organization logo",
+    "content": [
+
+    ],
+    "links": [
+      {
+        "label": "Official Cambridge English KEY for Schools website",
+        "url": "https://www.cambridgeenglish.org/exams-and-tests/qualifications/key/"
+      }
+    ]
+  },
+  {
+    "title": "Ujian Tahfidz LPTQ - Jayyid",
+    "period": "23 April 2026",
+    "logo": "imgs/lptq.png",
+    "logoAlt": "Example organization logo",
+    "content": [
+    ],
+    "links": [
+      {
+        "label": "Official LPTQ Tangerang website",
+        "url": "https://lptqkabtangerang.com/"
+      }
+    ]
+  }
+]
