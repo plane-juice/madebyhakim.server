@@ -1,5 +1,5 @@
 {
-  "name": "test-server",
+  "name": "Home app",
   "version": "1.0.0",
   "description": "Simple Express.js test server",
   "main": "server.js",
