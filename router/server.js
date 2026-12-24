@@ -1,0 +1,80 @@
+const express = require("express");
+const cookieParser = require("cookie-parser");
+const fs = require("fs");
+const path = require("path");
+const {
+  assertWebsiteDomainConfigured,
+  normalizeDomain,
+  sendNotFoundPage,
+} = require("./host-routing");
+
+require("dotenv").config({ path: path.resolve(__dirname, "../apps/.env") });
+require("dotenv").config({ path: path.resolve(__dirname, "../services/.env") });
+require("dotenv").config({
+  path: path.resolve(__dirname, "../source/nodejs (4)/nodejs/.env"),
+});
+assertWebsiteDomainConfigured();
+
+const domain = normalizeDomain(process.env.WEBSITE_DOMAIN);
+const port = Number(process.env.PORT);
+const appsDirectory = path.resolve(__dirname, "../apps");
+const servicesDirectory = path.resolve(__dirname, "../services");
+const applications = new Map();
+const services = Object.create(null);
+
+for (const entry of fs.readdirSync(servicesDirectory, { withFileTypes: true })) {
+  if (!entry.isDirectory()) continue;
+
+  const servicePath = path.join(servicesDirectory, entry.name, "index.js");
+  if (!fs.existsSync(servicePath)) continue;
+
+  services[entry.name] = require(servicePath);
+}
+
+for (const entry of fs.readdirSync(appsDirectory, { withFileTypes: true })) {
+  if (!entry.isDirectory()) continue;
+
+  const serverPath = path.join(appsDirectory, entry.name, "server.js");
+  if (!fs.existsSync(serverPath)) continue;
+
+  const createRouter = require(serverPath);
+  if (typeof createRouter !== "function") {
+    throw new Error(`App "${entry.name}" must export a router factory.`);
+  }
+
+  const hostname = `${entry.name.toLowerCase()}.${domain}`;
+  applications.set(hostname, createRouter(express));
+}
+
+const wwwRouter = applications.get(`www.${domain}`);
+if (!wwwRouter) {
+  throw new Error('The apps/www folder must export the default website router.');
+}
+
+const server = express();
+server.locals.services = services;
+server.use(express.json({ limit: "2mb" }));
+server.use(express.urlencoded({ extended: false }));
+server.use(cookieParser());
+
+server.use((req, res, next) => {
+  const hostname = normalizeDomain(req.hostname);
+  const app = hostname === domain ? wwwRouter : applications.get(hostname);
+
+  if (!app) return next();
+  return app(req, res, next);
+});
+
+server.use(sendNotFoundPage);
+
+module.exports = server;
+
+if (require.main === module) {
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error("PORT must be a valid TCP port.");
+  }
+
+  server.listen(port, () => {
+    console.log(`Host router listening on port ${port}`);
+  });
+}

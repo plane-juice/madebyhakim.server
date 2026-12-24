@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Photo Gallery</title>
+<link rel="stylesheet" href="styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header>
+    <div id="hamburger">☰</div>
+    <div class="logo">📸 Gallery</div>
+    <div id="path"></div>
+    <div id="headerTools">
+      <div id="searchWrap">
+        <button class="tool-btn" id="searchToggle" title="Search">🔍</button>
+        <input id="searchInput" type="text" placeholder="Search…" autocomplete="off">
+      </div>
+      <div class="tool-btn-wrap">
+        <button class="tool-btn" id="sortBtn" title="Sort">⇅</button>
+        <div class="tool-dropdown" id="sortMenu">
+          <div class="tool-dropdown-item" data-sort="date-desc">📅 Newest first</div>
+          <div class="tool-dropdown-item" data-sort="date-asc">📅 Oldest first</div>
+          <div class="tool-dropdown-item" data-sort="name-asc">🔤 A → Z</div>
+          <div class="tool-dropdown-item" data-sort="name-desc">🔤 Z → A</div>
+          <div class="tool-dropdown-item" data-sort="type">🗂 File type</div>
+        </div>
+      </div>
+      <div class="tool-btn-wrap">
+        <button class="tool-btn" id="viewBtn" title="View mode">⊞</button>
+        <div class="tool-dropdown" id="viewMenu">
+          <div class="tool-dropdown-item" data-view="grid">⊞ Grid</div>
+          <div class="tool-dropdown-item" data-view="large">⬜ Large</div>
+          <div class="tool-dropdown-item" data-view="list">≡ List</div>
+        </div>
+      </div>
+      <button class="tool-btn" id="inviteBtn" title="Invite to group" style="display:none">✉️</button>
+      <button class="tool-btn" id="settingsBtn" title="Settings">⚙️</button>
+      <!-- mobile overflow menu — shown only on small screens -->
+      <div class="tool-btn-wrap" id="overflowWrap">
+        <button class="tool-btn" id="overflowBtn" title="More">⋮</button>
+        <div class="tool-dropdown" id="overflowMenu">
+          <div class="tool-dropdown-item" id="om-search">🔍 Search</div>
+          <div class="tool-dropdown-item" id="om-sort-header" style="opacity:0.4;font-size:0.7rem;padding-bottom:0.25rem;cursor:default;">SORT</div>
+          <div class="tool-dropdown-item" data-om-sort="date-desc">📅 Newest first</div>
+          <div class="tool-dropdown-item" data-om-sort="date-asc">📅 Oldest first</div>
+          <div class="tool-dropdown-item" data-om-sort="name-asc">🔤 A → Z</div>
+          <div class="tool-dropdown-item" data-om-sort="name-desc">🔤 Z → A</div>
+          <div class="tool-dropdown-item" data-om-sort="type">🗂 File type</div>
+          <div class="tool-dropdown-item" id="om-view-header" style="opacity:0.4;font-size:0.7rem;padding-bottom:0.25rem;cursor:default;">VIEW</div>
+          <div class="tool-dropdown-item" data-om-view="grid">⊞ Grid</div>
+          <div class="tool-dropdown-item" data-om-view="large">⬜ Large</div>
+          <div class="tool-dropdown-item" data-om-view="list">≡ List</div>
+          <div class="tool-dropdown-item" id="om-settings">⚙️ Settings</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="main">
+    <aside id="sidebar" class="sidebar">
+      <div id="sidebarContent"></div>
+    </aside>
+    <div class="container" id="main">
+      <div id="uploadTrackers"></div>
+      <div id="view" class="grid"></div>
+    </div>
+  </div>
+
+  <input id="uploadInput" type="file" class="hidden" multiple />
+
+  <div id="preview" class="preview hidden">
+    <button id="previewClose">✕</button>
+    <button id="photoSettingsBtn" title="Photo options">⋯</button>
+    <img id="previewImg" draggable="false" >
+    <video id="previewVideo" controls preload="auto" playsinline crossorigin="use-credentials" draggable="false"></video>
+    <img id="previewLeft"  class="nav-arrow nav-left"  src="arrow.png">
+    <img id="previewRight" class="nav-arrow nav-right" src="arrow.png">
+  </div>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <script src="endpoints.js"></script>
+  <script src="ui.js"></script>
+  <script src="albums.js"></script>
+  <script src="groups.js"></script>
+  <script src="thumbnails.js"></script>
+  <script src="upload.js"></script>
+  <script src="main.js"></script>
+  <script src="mock.js"></script><!-- remove when API is ready -->
+</body>
+</html>

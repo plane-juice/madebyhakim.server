@@ -24,7 +24,31 @@ echo " STARTING $ENV SERVICES"
 echo "================================"
 
 shopt -s nullglob
-APPS=("$DIR"/apps/*/ "$DIR"/processes/*/)
+
+# Remove app processes created by the previous per-app startup setup.
+for APP in "$DIR"/apps/*/; do
+    [[ -f "$APP/server.js" ]] || continue
+
+    OLD_APP_NAME="$ENV:apps:$(basename "$APP")"
+    if pm2 describe "$OLD_APP_NAME" >/dev/null 2>&1; then
+        echo "Removing previous standalone process $OLD_APP_NAME..."
+        pm2 delete "$OLD_APP_NAME"
+    fi
+done
+
+OLD_HOME_NAME="$ENV:apps:home"
+if pm2 describe "$OLD_HOME_NAME" >/dev/null 2>&1; then
+    echo "Removing previous Home process $OLD_HOME_NAME..."
+    pm2 delete "$OLD_HOME_NAME"
+fi
+
+OLD_ROUTER_NAME="$ENV:processes:router"
+if pm2 describe "$OLD_ROUTER_NAME" >/dev/null 2>&1; then
+    echo "Removing previous router process $OLD_ROUTER_NAME..."
+    pm2 delete "$OLD_ROUTER_NAME"
+fi
+
+APPS=("$DIR"/router/)
 
 FOUND=0
 FAILED=0
@@ -34,8 +58,7 @@ for APP in "${APPS[@]}"; do
 
     FOUND=$((FOUND + 1))
 
-    APP_TYPE="$(basename "$(dirname "${APP%/}")")"
-    APP_NAME="$ENV:$APP_TYPE:$(basename "$APP")"
+    APP_NAME="$ENV:router:host-router"
 
     echo ""
     echo "Starting $APP_NAME..."

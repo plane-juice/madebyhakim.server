@@ -1,0 +1,566 @@
+const { createRequire } = require("module");
+const fs = require("fs");
+const path = require("path");
+const requireFromRouter = createRequire(
+  path.resolve(__dirname, "../../../../router/package.json"),
+);
+const express = requireFromRouter("express");
+const router = express.Router();
+const multer = requireFromRouter("multer");
+const sharp = requireFromRouter("sharp");
+const FileType = requireFromRouter("file-type");
+const pool = require("../../../../services/sql");
+const { getUserFromSession: getUser } = require("../../../www/backend/api/auth.js");
+const { canViewAlbum,hasPermission } = require("./permissions.js");
+const mime = requireFromRouter("mime-types");
+const { compressVideo, getFirstFrame } = require("../../../../services/ffmpeg");
+const archiver = requireFromRouter("archiver");
+const storage = require("../../../../services/storage");
+
+
+
+const upload = multer({ storage: multer.memoryStorage() });
+const BASE_DIR = storage.ensureDirectory("groupPhotos");
+for (const directory of ["temp", "temp_chunks", "fulls", "previews", "thumbnails"]) {
+  storage.ensureDirectory("groupPhotos", directory);
+}
+
+/* ---------------- helpers ---------------- */
+
+
+
+
+
+
+
+
+
+async function createPlaceholder(label) {
+  const svg = Buffer.from(
+    `<svg width="320" height="240" xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="#e5e7eb"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-size="24" fill="#374151">${label}</text></svg>`,
+  );
+  return sharp(svg).jpeg().toBuffer();
+}
+
+async function createThumbnail(inputPath, outputPath,mimeType){
+
+
+
+
+    if (mimeType=="image") {
+ const buffer = fs.readFileSync(inputPath);
+
+      const thumbnail = await sharp(buffer)
+        .rotate()
+        .resize(160,160,{fit:"cover"})
+        .jpeg({quality:70, mozjpeg:true})
+        .toBuffer();
+
+      fs.writeFileSync(outputPath, thumbnail);
+      return;
+    }
+
+    // VIDEO
+    if (mimeType=="video") {
+try {
+      const buffer = await getFirstFrame(inputPath);
+      const thumbnail = await sharp(buffer)
+        .rotate()
+        .resize(160,160,{fit:"cover"})
+        .jpeg({quality:70, mozjpeg:true})
+        .toBuffer()
+      fs.writeFileSync(outputPath, thumbnail);
+
+} catch (err) {
+ 
+     fs.writeFileSync(outputPath, await createPlaceholder("Video"));
+     
+  }
+      return;
+    }
+
+
+
+  fs.writeFileSync(outputPath, await createPlaceholder("File"));
+}
+
+
+async function createPreview(inputPath, outputPath,mimeType){
+
+
+
+    // IMAGE
+     if (mimeType=="image") {
+      const buffer = fs.readFileSync(inputPath);
+      const preview = await sharp(buffer)
+        .rotate()
+        .resize({height:1080, withoutEnlargement:true})
+        .jpeg({quality:80, mozjpeg:true})
+        .toBuffer();
+
+      fs.writeFileSync(outputPath, preview);
+      return;
+    }
+
+    // VIDEO
+  if (mimeType=="video") {
+
+       await compressVideo(inputPath,outputPath);
+      return;
+    }
+
+
+
+  fs.writeFileSync(outputPath, await createPlaceholder("File"));
+}
+
+
+function serveFile(req, res, filePath, mimeType, ext, filename = "file") {
+
+  if (!fs.existsSync(filePath)) {
+    return res.status(404).json({ error: "File not found" });
+  }
+
+  const stat = fs.statSync(filePath);
+
+  res.setHeader("Content-Type", mimeType || "application/octet-stream");
+
+  // 👇 THIS is what makes downloads have correct extension
+  res.setHeader(
+    "Content-Disposition",
+    `inline; filename="${filename}.${ext}"`
+  );
+ console.log(filename,ext)
+  res.setHeader("Content-Length", stat.size);
+
+  res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+
+  fs.createReadStream(filePath).pipe(res);
+}
+router.get("/group_photos/:groupId/:albumId/:fileId/thumbnail", async (req,res)=>{
+
+  const user = await getUser(req.cookies.session,res);
+
+  if(!user.signed_in){
+    return res.status(401).json({error:"You must be logged in"});
+  }
+
+  const {albumId,fileId} = req.params;
+
+  if(!(await canViewAlbum(user.id,albumId))){
+    return res.status(403).json({error:"No album access"});
+  }
+ const [[fileInfo]] = await pool.execute("SELECT mime, ext,name FROM photos_photos WHERE id= ? LIMIT 1",[fileId])
+  serveFile(req,res,path.join(BASE_DIR,"thumbnails",fileId),fileInfo.mime,fileInfo.ext,fileInfo.name);
+
+});
+function serveZip(res, files, zipName) {
+  res.setHeader("Content-Type", "application/zip");
+  res.setHeader(
+    "Content-Disposition",
+    `attachment; filename="${zipName}"`
+  );
+
+  const archive = archiver("zip", {
+    zlib: { level: 6 }
+  });
+
+  archive.on("error", err => {
+    console.error("ZIP error:", err);
+    res.destroy(err);
+  });
+
+  archive.pipe(res);
+
+  for (const file of files) {
+    if (fs.existsSync(file.path)) {
+      archive.file(file.path, {
+        name: file.name
+      });
+    }
+  }
+
+  archive.finalize();
+}
+router.post(
+  "/group_photos/:groupId/:albumId/download",
+  async (req, res) => {
+
+    const user = await getUser(req.cookies.session, res);
+
+    if (!user.signed_in) {
+      return res.status(401).json({
+        error: "You must be logged in"
+      });
+    }
+
+    const { albumId } = req.params;
+
+    if (!(await canViewAlbum(user.id, albumId))) {
+      return res.status(403).json({
+        error: "No album access"
+      });
+    }
+
+    const { fileIds } = req.body;
+
+    if (!Array.isArray(fileIds) || fileIds.length === 0) {
+      return res.status(400).json({
+        error: "No files specified"
+      });
+    }
+
+    const ids = [...new Set(fileIds)];
+
+    const placeholders = ids.map(() => "?").join(",");
+
+    const [rows] = await pool.execute(
+      `
+      SELECT id, mime, ext, name
+      FROM photos_photos
+      WHERE id IN (${placeholders})
+      `,
+      ids
+    );
+
+    const files = [];
+
+    for (const file of rows) {
+
+      const filePath = path.join(
+        BASE_DIR,
+        "fulls",
+        file.id
+      );
+
+      if (!fs.existsSync(filePath)) {
+        continue;
+      }
+
+      files.push({
+        path: filePath,
+        name: `${file.name}.${file.ext}`
+      });
+    }
+
+    if (files.length === 0) {
+      return res.status(404).json({
+        error: "No files available"
+      });
+    }
+
+    return serveZip(
+      res,
+      files,
+      "photos.zip"
+    );
+  }
+);
+router.post(
+  "/group_photos/:groupId/:albumId/preview-download",
+  async (req, res) => {
+
+    const user = await getUser(req.cookies.session, res);
+
+    if (!user.signed_in) {
+      return res.status(401).json({
+        error: "You must be logged in"
+      });
+    }
+
+    const { albumId } = req.params;
+
+    if (!(await canViewAlbum(user.id, albumId))) {
+      return res.status(403).json({
+        error: "No album access"
+      });
+    }
+
+    const { fileIds } = req.body;
+
+    if (!Array.isArray(fileIds) || fileIds.length === 0) {
+      return res.status(400).json({
+        error: "No files specified"
+      });
+    }
+
+    const ids = [...new Set(fileIds)];
+
+    const placeholders = ids.map(() => "?").join(",");
+
+    const [rows] = await pool.execute(
+      `
+      SELECT id, mime, ext, name
+      FROM photos_photos
+      WHERE id IN (${placeholders})
+      `,
+      ids
+    );
+
+    const files = [];
+
+    for (const file of rows) {
+      const isPreviewable =
+  file.mime.startsWith("image/") ||
+  file.mime.startsWith("video/");
+
+const filePath = path.join(
+  BASE_DIR,
+  isPreviewable ? "previews" : "fulls",
+  String(file.id)
+);
+
+      if (!fs.existsSync(filePath)) {
+        continue;
+      }
+
+      files.push({
+        path: filePath,
+        name: `${file.name}.${file.ext}`
+      });
+    }
+
+    if (files.length === 0) {
+      return res.status(404).json({
+        error: "No previews available"
+      });
+    }
+
+    return serveZip(
+      res,
+      files,
+      "previews.zip"
+    );
+  }
+);
+router.get("/group_photos/:groupId/:albumId/:fileId/preview", async (req,res)=>{
+
+  const user = await getUser(req.cookies.session,res);
+
+  if(!user.signed_in){
+    return res.status(401).json({error:"You must be logged in"});
+  }
+
+  const {albumId,fileId} = req.params;
+
+  if(!(await canViewAlbum(user.id,albumId))){
+    return res.status(403).json({error:"No album access"});
+  }
+ const [[fileInfo]] =await pool.execute("SELECT mime, ext,name FROM photos_photos WHERE id= ? LIMIT 1",[fileId])
+  const previewPath = path.join(BASE_DIR,"previews",fileId);
+console.log(fileInfo)
+  if(fs.existsSync(previewPath)){
+    return serveFile(req,res, previewPath,fileInfo.mime,fileInfo.ext,fileInfo.name);
+  }
+ 
+  // fallback to full (for videos)
+  serveFile(req,res,path.join(BASE_DIR,"fulls",fileId),fileInfo.mime,fileInfo.ext,fileInfo.name);
+
+});
+router.get("/group_photos/:groupId/:albumId/:fileId/full", async (req,res)=>{
+
+  const user = await getUser(req.cookies.session,res);
+
+  if(!user.signed_in){
+    return res.status(401).json({error:"You must be logged in"});
+  }
+
+  const {albumId,fileId} = req.params;
+
+  if(!(await canViewAlbum(user.id,albumId))){
+    return res.status(403).json({error:"No album access"});
+  }
+
+  const full = path.join(BASE_DIR,"fulls",fileId);
+
+  if(fs.existsSync(full)){
+       const [[fileInfo]] =await pool.execute("SELECT mime, ext,name FROM photos_photos WHERE id= ? LIMIT 1",[fileId])
+    return serveFile(req,res, full,fileInfo.mime,fileInfo.ext,fileInfo.name);
+  }
+
+
+
+});
+
+
+/* ---------------- upload photo ---------------- */
+const photoStorage = multer.diskStorage({
+  destination:(req,file,cb)=>{
+    cb(null,storage.ensureDirectory("groupPhotos", "temp"))
+  },
+  filename:(req,file,cb)=>{
+    const ext = path.extname(file.originalname)
+    cb(null, Date.now()+"_"+Math.random().toString(36).slice(2)+ext)
+  }
+})
+
+const photosUpload = multer({
+  storage: photoStorage,
+  limits:{fileSize:400*1024*1024}
+})
+
+router.post(
+"/group_photos/:groupId/:albumId/chunk",
+photosUpload.single("chunk"),
+async (req,res)=>{
+
+  if(!req.file){
+    return res.status(400).json({error:"No chunk uploaded"});
+  }
+const user = await getUser(req.cookies.session,res);
+if(!user.signed_in)
+return res.status(401).json({error:"login required"});
+  const {index,filename} = req.body;
+
+  const tempDir = path.join(BASE_DIR,"temp_chunks",user.id+filename);
+
+  if(!fs.existsSync(tempDir))
+    fs.mkdirSync(tempDir,{recursive:true});
+
+  await fs.promises.rename(
+    req.file.path,
+    path.join(tempDir,String(index))
+  );
+
+  res.json({success:true});
+
+});
+router.post("/group_photos/:groupId/:albumId/merge",async(req,res)=>{
+
+const user = await getUser(req.cookies.session,res);
+if(!user.signed_in)
+return res.status(401).json({error:"login required"});
+
+const {groupId,albumId} = req.params;
+const {filename,totalChunks} = req.body;
+
+if(!await hasPermission(user.id,'upload_file',albumId))
+return res.status(403).json({error:"Forbidden"});
+
+const tempDir = path.join(BASE_DIR,"temp_chunks",user.id+filename);
+
+try{
+
+const ext = path.extname(filename);
+
+const [result] = await pool.execute(
+`INSERT INTO photos_photos (album_id,created_at,name,owner_id,mime,ext)
+VALUES (?,?,?,?,?,?)`,
+[albumId,Date.now(),path.basename(filename,ext),user.id,  "application/octet-stream", "bin"]
+);
+const photoId = result.insertId;
+
+const finalPath = path.join(BASE_DIR,"fulls",String(photoId));
+
+const writeStream = fs.createWriteStream(finalPath);
+
+for(let i=0;i<totalChunks;i++){
+
+const chunkPath = path.join(tempDir,String(i));
+
+await new Promise((resolve,reject)=>{
+
+const read = fs.createReadStream(chunkPath);
+
+read.on("end",resolve);
+read.on("error",reject);
+
+read.pipe(writeStream,{end:false});
+
+});
+
+}
+writeStream.end();
+
+
+await new Promise(r=>writeStream.on("finish",r));
+
+fs.rmSync(tempDir,{recursive:true,force:true});
+
+const buffer = fs.readFileSync(finalPath);
+
+const type = await FileType.fromBuffer(buffer);
+
+const mime = type?.mime || "application/octet-stream";
+
+await pool.execute(
+  "UPDATE photos_photos SET mime=?, ext=? WHERE id=?",
+  [mime, ext, photoId]
+);
+
+
+
+const mimeType =
+mime.startsWith("image/") ? "image" :
+mime.startsWith("video/") ? "video" :
+"application/octet-stream";
+    console.log(mime)
+await createThumbnail(finalPath,path.join(BASE_DIR,"thumbnails",String(photoId)),mimeType);
+if (mime === "image/gif") {
+    fs.copyFile(finalPath,path.join(BASE_DIR,"previews",String(photoId)),()=>{})
+
+  return res.json({ success: true, photo_id: photoId });
+}
+await createPreview(finalPath,path.join(BASE_DIR,"previews",String(photoId)),mimeType);
+
+res.json({success:true,photo_id:photoId});
+
+}catch(err){
+
+console.error(err);
+res.status(500).json({error:"Upload failed"});
+
+}
+
+});
+
+/* ---------------- delete photo ---------------- */
+
+router.post("/group_photos/:groupId/:albumId/:photoId/delete", async (req, res) => {
+  const user = await getUser(req.cookies.session, res);
+  if (!user.signed_in)
+    return res.status(401).json({ error: "You must be logged in" });
+
+  const { photoId } = req.params;
+
+  const [[photo]] = await pool.execute(
+    `
+            SELECT owner_id FROM photos_photos WHERE id=? LIMIT 1
+            `,
+    [ photoId],
+  );
+
+  if (!photo) return res.status(404).json({ error: "Photo not found" });
+    if(photo.owner_id!=user.id)
+    if(!await hasPermission(user.id,'delete_file',albumId)){
+        return res.status(403).json({error:"Forbidden"})
+    }
+
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+
+    await conn.execute(`DELETE FROM photos_photos WHERE id = ?`, [photoId]);
+
+    // Best-effort filesystem cleanup
+    try {
+      fs.unlinkSync(path.join(BASE_DIR, "fulls", String(photoId)));
+      fs.unlinkSync(path.join(BASE_DIR, "previews", String(photoId)));
+      fs.unlinkSync(path.join(BASE_DIR, "thumbnails", String(photoId)));
+    } catch (_) {}
+
+    await conn.commit();
+
+    res.json({ success: true });
+  } catch (err) {
+    await conn.rollback();
+    console.error(err);
+    res.status(500).json({
+      error: "Failed to delete photo",
+    });
+  } finally {
+    conn.release();
+  }
+});
+
+module.exports = router;

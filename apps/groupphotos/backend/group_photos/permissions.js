@@ -1,0 +1,90 @@
+const pool = require("../../../../services/sql");
+
+/**
+ * Checks whether a user has a specific album permission
+ * Owner is handled outside this function
+ */
+async function hasPermission(userId, permission, albumId = null) {
+
+  let query;
+  let params;
+
+  if (albumId) {
+    query = `
+      SELECT 1
+      FROM photos_albums a
+      JOIN photos_groups g
+        ON g.id = a.group_id
+      LEFT JOIN photos_users_linked_to_roles ulr
+        ON ulr.user_id = ?
+      LEFT JOIN photos_roles r
+        ON r.id = ulr.role_id
+      LEFT JOIN photos_roles_linked_to_albums rla
+        ON rla.role_id = r.id
+        AND rla.album_id = a.id
+      WHERE a.id = ?
+        AND (
+          g.owner_id = ?
+          OR FIND_IN_SET(?, r.global_permissions)
+          OR (
+            rla.album_id IS NOT NULL
+            AND FIND_IN_SET(?, rla.permissions)
+          )
+        )
+      LIMIT 1
+    `;
+
+    params = [userId, albumId, userId, permission, permission];
+
+  } else {
+
+    query = `
+      SELECT 1
+      FROM photos_groups g
+      LEFT JOIN photos_users_linked_to_roles ulr
+        ON ulr.user_id = ?
+      LEFT JOIN photos_roles r
+        ON r.id = ulr.role_id
+      WHERE
+        g.owner_id = ?
+        OR FIND_IN_SET(?, r.global_permissions)
+      LIMIT 1
+    `;
+
+    params = [userId, userId, permission];
+  }
+
+  const [[row]] = await pool.execute(query, params);
+
+  return !!row;
+}
+async function canViewAlbum(userId,albumId){
+    const [[row]] = await pool.execute(
+        `
+        SELECT 1
+    FROM photos_albums a
+    JOIN photos_groups g
+      ON g.id = a.group_id
+    LEFT JOIN photos_roles_linked_to_albums rla
+      ON rla.album_id = a.id
+    LEFT JOIN photos_users_linked_to_roles ulr
+      ON ulr.role_id = rla.role_id
+      AND ulr.user_id = ?
+    WHERE a.id = ?
+      AND (
+        g.owner_id = ?
+        OR ulr.user_id IS NOT NULL
+      )
+    LIMIT 1
+            
+        `,
+        [userId,albumId,userId]
+    );
+
+    return !!row;
+}
+
+module.exports = {
+    hasPermission,
+    canViewAlbum
+};

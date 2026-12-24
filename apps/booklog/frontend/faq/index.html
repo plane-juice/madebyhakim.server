@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>FAQ | madebyhakim.io</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="../images/logo.png">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background-color: #f5f7fa;
+      background-image: radial-gradient(lightgrey 1.5px, transparent 1.5px);
+      background-size: 20px 20px;
+      color: #222;
+    }
+
+    header {
+      background: lightblue;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    header h1 {
+      margin: 0;
+    }
+
+    main {
+      max-width: 900px;
+      margin: auto;
+      padding: 30px 20px;
+    }
+
+    .intro {
+      margin-bottom: 30px;
+    }
+
+    .intro p {
+      max-width: 600px;
+      color: #444;
+      line-height: 1.5;
+    }
+
+    /* FAQ list */
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Rectangle card */
+    .faq-item {
+      background: white;
+      border-radius: 14px;
+      padding: 18px 22px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease,display 0.2s ease;
+    }
+
+    .faq-item:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px rgba(0,0,0,0.12);
+}
+
+.faq-question {
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.faq-question span {
+  font-size: 20px;
+  transition: transform 0.2s ease;
+}
+
+.faq-item.open .faq-question span {
+  transform: rotate(45deg);
+}
+
+/* 🔥 Smooth answer animation */
+.faq-answer {
+  margin-top: 12px;
+  color: #444;
+  line-height: 1.5;
+
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: 
+    max-height 0.35s ease,
+    opacity 0.25s ease;
+}
+
+.faq-item.open .faq-answer {
+  max-height: 500px; /* big enough for your content */
+  opacity: 1;
+}
+
+    footer {
+      margin-top: 50px;
+      padding: 20px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #666;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>FAQ</h1>
+</header>
+
+<main>
+  <section class="intro">
+    <h2>Frequently Asked Questions</h2>
+    <p>
+      Some common questions about my projects, tools, and this website.
+    </p>
+  </section>
+
+  <section class="faq-list">
+    <div class="faq-item">
+      <div class="faq-question">
+        What is this project used for?
+        <span>+</span>
+      </div>
+      <div class="faq-answer">
+        This project was initially started for one of my school research papers. In this project, users are able to upload libraries and books and access them all over the world.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-question">
+        Is this website free to use?
+        <span>+</span>
+      </div>
+      <div class="faq-answer">
+        While most things are free, there are some paid elements, such as the ability to own more then one library in one account.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-question">
+        Do I need an account?
+        <span>+</span>
+      </div>
+      <div class="faq-answer">
+        While creating an account isn't nessasary for basic tasks, you will need an account for things such as creating libraries.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-question">
+        Can I suggest a feature or report a bug?
+        <span>+</span>
+      </div>
+      <div class="faq-answer">
+        Absolutely. If you find a bug or have an idea, feel free to reach out to us at help@madebyhakim.io (currently inaccessible).
+      </div>
+    </div>
+    
+    <div class="faq-item">
+      <div class="faq-question">
+        How do i create a library?
+        <span>+</span>
+      </div>
+      <div class="faq-answer">
+        You may create a library bu clicking the library option when chosing what to connect as, after that, click new library.
+        note that currently free users have a maximum of one library per user.
+      </div>
+    </div>
+    
+    <div class="faq-item">
+      <div class="faq-question">
+        How do i upload an EBook or edit my books?
+        <span>+</span>
+      </div>
+      <div class="faq-answer">
+        To edit or add an Ebook, click the pencil icon on the top right of any book in librarian mode.
+      </div>
+    </div>
+    
+    <div class="faq-item">
+      <div class="faq-question">
+       Why does my isbn book not apear when i scan it to add it to my library?
+        <span>+</span>
+      </div>
+      <div class="faq-answer">
+        Currently, there is no international library for ISBN books, and due to every country having either no or an incomplete ISBN api, some books may not be found by the system online.
+      </div>
+    </div>
+    
+    <div class="faq-item">
+      <div class="faq-question">
+       How do i delete a library?
+        <span>+</span>
+      </div>
+      <div class="faq-answer">
+        You can delete a library by going to the <a href='https://madebyhakim.io/Account/'>Accounts</a> page on the main website and clicking the three dots on top of the library connected to your account, after that just enter your password and your library will be deleted.
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  © 2025 madebyhakim · built by me
+</footer>
+
+<script>
+    let clickedOn=null;
+    document.querySelectorAll(".faq-item").forEach(item => {
+  item.addEventListener("click", () => {
+   
+    if(clickedOn==item){
+        clickedOn=null;
+        item.classList.remove("open");
+  
+    }
+    else{
+        if(clickedOn!=null)clickedOn.classList.remove('open')
+        clickedOn=item;
+        item.classList.add("open");
+      
+    }
+  });
+});
+
+  document.querySelectorAll(".faq-item").forEach(item => {
+    item.addEventListener("mouseenter", () => {
+      item.classList.add("open");
+    });
+
+    item.addEventListener("mouseleave", () => {
+        if(clickedOn!=item)
+      item.classList.remove("open");
+    });
+  });
+</script>
+
+</body>
+</html>
