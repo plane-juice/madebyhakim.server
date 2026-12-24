@@ -58,6 +58,7 @@ for APP in "${APPS[@]}"; do
 
     FOUND=$((FOUND + 1))
 
+    # PM2 names follow environment:role:service for easy grouping.
     APP_NAME="$ENV:router:host-router"
 
     echo ""
