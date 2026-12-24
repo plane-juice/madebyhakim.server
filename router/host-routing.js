@@ -14,6 +14,7 @@ function assertWebsiteDomainConfigured(domain = process.env.WEBSITE_DOMAIN) {
     );
   }
 }
+
 function sendNotFoundPage(req, res, next) {
   res.status(404).sendFile(notFoundPage, (error) => {
     if (error) next(error);
