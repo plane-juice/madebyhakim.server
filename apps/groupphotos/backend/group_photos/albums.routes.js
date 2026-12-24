@@ -19,7 +19,7 @@ const BASE_DIR = storage.resolve("groupPhotos");
 /* ---------------- helpers ---------------- */
 
 
-router.get("/group_photos/:groupId/:albumId/thumbnails/:cursor?", async (req, res) => {
+router.get("/group_photos/:groupId/:albumId/thumbnails{/:cursor}", async (req, res) => {
   try {
     const user = await getUser(req.cookies.session, res);
     if (!user?.signed_in) {
