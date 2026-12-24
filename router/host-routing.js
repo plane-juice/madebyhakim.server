@@ -6,7 +6,6 @@ function normalizeDomain(domain) {
   if (typeof domain !== "string") return "";
   return domain.trim().toLowerCase().replace(/\.$/, "");
 }
-
 function assertWebsiteDomainConfigured(domain = process.env.WEBSITE_DOMAIN) {
   if (!normalizeDomain(domain)) {
     throw new Error(
