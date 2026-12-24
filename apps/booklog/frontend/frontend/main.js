@@ -755,7 +755,7 @@ function setUpSidebar(isServer) {
   /* ── 5a. Logo / home button at top ── */
   const homeBtn = el("div", "", { textAlign: "center", marginBottom: "1rem", cursor: "pointer" });
   homeBtn.innerHTML = `<img src="images/home.png" style="width:48px;height:48px;object-fit:contain;opacity:0.9">`;
-  homeBtn.onclick = () => window.location = "https://booklog.madebyhakim.io";
+  homeBtn.onclick = () => window.location = window.siteDomains.rootUrl();
   sidebar.appendChild(homeBtn);
 
   /* ── 5b. Nav icons (section jumps) ── */
@@ -1910,7 +1910,7 @@ async function openLibraryInfoModal() {
       yesBtn.disabled = true; yesBtn.textContent = "Deleting...";
       const result = await DeleteLibrary(libname, delPassInp.value);
       if (result && result.error) { delLibStatus.setErr(result.error); confirmBox.remove(); delConfirmShown = false; }
-      else { overlay.remove(); window.location = "https://booklog.madebyhakim.io"; }
+      else { overlay.remove(); window.location = window.siteDomains.rootUrl(); }
     };
     const btnRow = el("div", "", { display:"flex", gap:"0.5rem", marginTop:"0.5rem" });
     btnRow.append(yesBtn, noBtn);

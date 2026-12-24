@@ -3,7 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Home Page | madebyhakim.io</title>
+    <title data-site-title="Home Page">Home Page</title>
+    <script src="/shared/site-domain.js"></script>
     <link rel="icon" type="image/x-icon" href="icons/favicon.png" />
     <style>
       :root {
@@ -432,8 +433,8 @@
   <body>
     <header>
       <a class="brand" href="#top">
-        <img class="brand-mark" src="icons/favicon.png" alt="madebyhakim.io" />
-        <span>madebyhakim.io</span>
+        <img class="brand-mark" src="icons/favicon.png" alt="" />
+        <span data-site-domain>Website</span>
       </a>
       <nav class="site-nav" aria-label="Main navigation">
         <a href="/about">About</a>
@@ -462,7 +463,7 @@
     <section class="hero" id="top" aria-labelledby="hero-title">
       <div id="iconsHolder" aria-hidden="true"></div>
       <div class="hero-content">
-        <h1 id="hero-title">madebyhakim.io</h1>
+        <h1 id="hero-title" data-site-domain>Website</h1>
         <p>Personal website</p>
       </div>
     </section>
@@ -480,7 +481,8 @@
       <section class="grid" id="projects" aria-label="Projects">
         <a
           class="card"
-          href="https://morsetrainer.madebyhakim.io"
+          href="#"
+          data-site-app-link="morsetrainer"
           target="_blank"
           rel="noopener"
         >
@@ -495,7 +497,8 @@
 
         <a
           class="card"
-          href="https://semaphoretrainer.madebyhakim.io"
+          href="#"
+          data-site-app-link="semaphoretrainer"
           target="_blank"
           rel="noopener"
         >
@@ -512,7 +515,8 @@
 
         <a
           class="card"
-          href="https://booklog.madebyhakim.io"
+          href="#"
+          data-site-app-link="booklog"
           target="_blank"
           rel="noopener"
         >
@@ -548,7 +552,8 @@
 
         <a
           class="card"
-          href="https://groupphotos.madebyhakim.io"
+          href="#"
+          data-site-app-link="groupphotos"
           target="_blank"
           rel="noopener"
         >
@@ -565,7 +570,8 @@
         </a>
         <a
           class="card"
-          href="https://campmarcus.madebyhakim.io"
+          href="#"
+          data-site-app-link="campmarcus"
           target="_blank"
           rel="noopener"
         >
@@ -580,7 +586,7 @@
       </section>
     </main>
 
-    <footer>© 2025 madebyhakim · built by me</footer>
+    <footer>© 2025 <span data-site-domain>Website</span> · built by me</footer>
 
     <script>
       const hero = document.querySelector("#iconsHolder");

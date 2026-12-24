@@ -9,7 +9,8 @@
       content="Camp Marcus brings scout signal trainers and references together in one place."
     />
     <link rel="icon" type="image/x-icon" href="marcus.png">
-    <title>Camp Marcus | madebyhakim</title>
+    <title data-site-title="Camp Marcus">Camp Marcus</title>
+    <script src="/shared/site-domain.js"></script>
     <!-- Pixel Art Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -429,13 +430,13 @@
         <section aria-labelledby="tools-heading">
           <h2 class="section-heading" id="tools-heading">Explore the camp</h2>
           <div class="tools">
-            <a class="tool" href="." data-app-host="morse">
+            <a class="tool" href="." data-app-host="morsetrainer">
               <span class="tool-label">Learn &amp; practice</span>
               <h3>Morse Code Trainer</h3>
               <p>Practice sending and reading messages in Morse code.</p>
               <span class="open">Open trainer &gt;</span>
             </a>
-            <a class="tool" href="." data-app-host="semaphore">
+            <a class="tool" href="." data-app-host="semaphoretrainer">
               <span class="tool-label">Learn &amp; practice</span>
               <h3>Semaphore Trainer</h3>
               <p>Learn to send and read messages with semaphore flags.</p>
@@ -454,9 +455,8 @@
       <footer>Camp Marcus · Made for scouts</footer>
     </div>
     <script>
-      const websiteDomain = window.location.hostname.replace(/^campmarcus\./i, "");
       document.querySelectorAll("[data-app-host]").forEach((link) => {
-        link.href = `${window.location.protocol}//${link.dataset.appHost}.${websiteDomain}`;
+        link.href = window.siteDomains.appUrl(link.dataset.appHost);
       });
     </script>
     <script src="./js/config.js"></script>

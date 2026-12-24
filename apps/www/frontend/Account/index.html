@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Account | madebyhakim.io</title>
+  <title data-site-title="Account">Account</title>
+  <script src="/shared/site-domain.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/x-icon" href="../icons/favicon.png">
   <style>
@@ -319,7 +320,7 @@
 <header>
   <a class="brand" href="/">
     <img class="brand-mark" src="../icons/favicon.png" alt="">
-    <span>madebyhakim.io</span>
+    <span data-site-domain>Website</span>
   </a>
   <nav class="site-nav" aria-label="Main navigation">
     <a href="/">Home</a>
@@ -485,7 +486,7 @@ async function LoadLinkedAccounts(accountData){
        const grid = document.getElementById("connectedGrid");
     for(data of accountData.connectedServices.booklog){
         let card =createLinkedCard({
-    logo: "https://booklog.madebyhakim.io/images/logo.png",
+    logo: window.siteDomains.appUrl("booklog", "/images/logo.png"),
     title: `<strong style=''> Booklog: ${data.name} <button>⋮</button> </strong>`,
     meta: [
       `<strong>Books:</strong> ${data.books}`,
@@ -652,7 +653,7 @@ document.getElementById("member_since").innerHTML =
   }
 </script>
 <footer>
-  © 2025 madebyhakim · built by me
+  © 2025 <span data-site-domain>Website</span> · built by me
 </footer>
 
 </body>

@@ -222,13 +222,13 @@ async function removeAlbumRolePermission(groupId, albumId, roleId) {
 
 async function signOut() {
   if (!await showConfirm("Sign out", "You'll be signed out of this device.")) return;
-  await fetch("https://madebyhakim.io/api/LogOut", { method: "POST", credentials: "include" });
+  await fetch(window.siteDomains.rootUrl("/api/LogOut"), { method: "POST", credentials: "include" });
   location.href = "/login";
 }
 
 async function deleteAccount() {
   if (!await showConfirm("Delete account", "This permanently deletes your account and all data.", true)) return;
-  await fetch("https://madebyhakim.io/auth/delete_account", { method: "POST", credentials: "include" });
+  await fetch(window.siteDomains.rootUrl("/auth/delete_account"), { method: "POST", credentials: "include" });
   location.href = "/";
 }
 
@@ -242,10 +242,10 @@ async function showStorageUsage() {
 }
 
 // ─── settings stubs (managed by parent domain) ────────────────────────────────
-async function editProfile()       { location.href = "https://madebyhakim.io/account/profile"; }
-async function changePassword()    { location.href = "https://madebyhakim.io/account/password"; }
-async function changeEmail()       { location.href = "https://madebyhakim.io/account/email"; }
+async function editProfile()       { location.href = window.siteDomains.rootUrl("/account/profile"); }
+async function changePassword()    { location.href = window.siteDomains.rootUrl("/account/password"); }
+async function changeEmail()       { location.href = window.siteDomains.rootUrl("/account/email"); }
 async function freeUpSpace()       { await showAlert("Coming soon", "Cleanup tools are not yet available."); }
 async function manageInviteLinks() { await showAlert("Coming soon", "Invite link management is not yet available."); }
-async function editNotifications() { location.href = "https://madebyhakim.io/account/notifications"; }
+async function editNotifications() { location.href = window.siteDomains.rootUrl("/account/notifications"); }
 async function grantAlbumAccess()  { await showAlert("Role-based only", "Grant access via roles in Album Settings."); }

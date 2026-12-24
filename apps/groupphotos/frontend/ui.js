@@ -955,8 +955,8 @@ function showSettings() {
       heading: "About",
       items: [
         { icon: "ℹ️", label: "App version", desc: "Gallery v1.0.0", action: null },
-        { icon: "📄", label: "Privacy policy", desc: "How we handle your data", action: () => window.open("https://madebyhakim.io/privacy", "_blank") },
-        { icon: "📋", label: "Terms of service", desc: "Usage terms", action: () => window.open("https://madebyhakim.io/terms", "_blank") },
+        { icon: "📄", label: "Privacy policy", desc: "How we handle your data", action: () => window.open(window.siteDomains.rootUrl("/privacy"), "_blank") },
+        { icon: "📋", label: "Terms of service", desc: "Usage terms", action: () => window.open(window.siteDomains.rootUrl("/terms"), "_blank") },
       ]
     },
   ];
