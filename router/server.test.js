@@ -48,6 +48,24 @@ describe("Host router", () => {
     },
   );
 
+  it("serves the Morse trainer from the CampMarcus path", async () => {
+    const response = await request(router)
+      .get("/morse/")
+      .set("Host", "campmarcus.example.test");
+
+    expect(response.status).toBe(200);
+    expect(response.text).toContain("<title>Open Field Morse Telegraph</title>");
+  });
+
+  it("redirects the Semaphore trainer path to its existing page", async () => {
+    const response = await request(router)
+      .get("/semaphore")
+      .set("Host", "campmarcus.example.test");
+
+    expect(response.status).toBe(302);
+    expect(response.headers.location).toBe("/semaphore/frontend/");
+  });
+
   it("uses the shared 404 page for unknown hosts and paths", async () => {
     const unknownHost = await request(router)
       .get("/")

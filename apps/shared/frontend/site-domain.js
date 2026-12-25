@@ -42,7 +42,10 @@
     });
 
     document.querySelectorAll("[data-site-app-link]").forEach((element) => {
-      element.href = window.siteDomains.appUrl(element.dataset.siteAppLink);
+      element.href = window.siteDomains.appUrl(
+        element.dataset.siteAppLink,
+        element.dataset.siteAppPath || "",
+      );
     });
 
     document.querySelectorAll("[data-site-root-href]").forEach((element) => {

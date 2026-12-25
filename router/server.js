@@ -9,7 +9,6 @@ const {
 } = require("./host-routing");
 
 require("dotenv").config({ path: path.resolve(__dirname, "../apps/.env") });
-require("dotenv").config({ path: path.resolve(__dirname, "../services/.env") });
 require("dotenv").config({
   path: path.resolve(__dirname, "../source/nodejs (4)/nodejs/.env"),
 });
@@ -22,7 +21,9 @@ const servicesDirectory = path.resolve(__dirname, "../services");
 const applications = new Map();
 const services = Object.create(null);
 
-for (const entry of fs.readdirSync(servicesDirectory, { withFileTypes: true })) {
+for (const entry of fs.readdirSync(servicesDirectory, {
+  withFileTypes: true,
+})) {
   if (!entry.isDirectory()) continue;
 
   const servicePath = path.join(servicesDirectory, entry.name, "index.js");
@@ -48,7 +49,9 @@ for (const entry of fs.readdirSync(appsDirectory, { withFileTypes: true })) {
 
 const wwwRouter = applications.get(`www.${domain}`);
 if (!wwwRouter) {
-  throw new Error('The apps/www folder must export the default website router.');
+  throw new Error(
+    "The apps/www folder must export the default website router.",
+  );
 }
 
 const server = express();
