@@ -12,7 +12,7 @@ const FileType = requireFromRouter("file-type");
 const {
   getUserFromSession,
   checkAccountPassword,
-} = require("../www/backend/api/auth.js");
+} = require("../www/backend/auth.js");
 const pool = require("../../services/sql/index.js");
 
 const {
