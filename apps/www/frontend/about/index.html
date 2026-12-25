@@ -62,15 +62,15 @@
     }
 
     .brand-mark {
-      width: 2rem;
-      height: 2rem;
+      width: 2.5rem;
+      height: 2.5rem;
       object-fit: contain;
     }
 
     .site-nav {
       display: flex;
       align-items: center;
-      gap: 1.5rem;
+      gap: clamp(0.75rem, 2vw, 1.5rem);
       margin-left: auto;
     }
 
@@ -80,6 +80,64 @@
       font-weight: 550;
       text-decoration: none;
       white-space: nowrap;
+    }
+
+    .menu {
+      position: relative;
+      display: none;
+    }
+
+    .menu-toggle {
+      display: grid;
+      width: 2.5rem;
+      height: 2.5rem;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: none;
+      color: inherit;
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
+    .menu-toggle:hover {
+      background: rgba(127, 127, 127, 0.12);
+    }
+
+    .dropdown {
+      position: absolute;
+      top: calc(100% + 0.25rem);
+      right: 0;
+      z-index: 2;
+      width: 10rem;
+      overflow: hidden;
+      border: 1px solid rgba(32, 39, 51, 0.1);
+      border-radius: 0.6rem;
+      background: var(--surface);
+      box-shadow: 0 0.6rem 1.5rem rgba(32, 39, 51, 0.15);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-0.5rem);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .menu.open .dropdown {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .dropdown a {
+      display: block;
+      padding: 0.65rem 0.9rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .dropdown a:hover,
+    .dropdown a:focus-visible {
+      background: rgba(20, 125, 112, 0.1);
+      color: var(--accent);
     }
 
     .site-nav a:hover,
@@ -325,6 +383,14 @@
         font-size: 0.9rem;
       }
 
+      .site-nav > a {
+        display: none;
+      }
+
+      .menu {
+        display: block;
+      }
+
       .about-layout {
         display: block;
       }
@@ -356,6 +422,27 @@
     </a>
     <nav class="site-nav" aria-label="Main navigation">
       <a href="/">Home</a>
+      <a href="/about" aria-current="page">About</a>
+      <a href="/#projects">Projects</a>
+      <a href="/Account">Account / Sign in</a>
+      <div class="menu">
+        <button
+          class="menu-toggle"
+          type="button"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="navigation-menu"
+          onclick="toggleMenu(event)"
+        >
+          <span aria-hidden="true">⋮</span>
+        </button>
+        <div class="dropdown" id="navigation-menu">
+          <a href="/">Home</a>
+          <a href="/about" aria-current="page">About</a>
+          <a href="/#projects">Projects</a>
+          <a href="/Account">Account / Sign in</a>
+        </div>
+      </div>
     </nav>
   </header>
 
@@ -404,6 +491,21 @@
     </div>
   </main>
 
+  <script>
+    function toggleMenu(event) {
+      event.stopPropagation();
+      const menu = document.querySelector(".menu");
+      const button = menu.querySelector(".menu-toggle");
+      const isOpen = menu.classList.toggle("open");
+      button.setAttribute("aria-expanded", String(isOpen));
+    }
+
+    document.addEventListener("click", () => {
+      const menu = document.querySelector(".menu");
+      menu.classList.remove("open");
+      menu.querySelector(".menu-toggle").setAttribute("aria-expanded", "false");
+    });
+  </script>
   <script src="./about.js" defer></script>
 </body>
 </html>
