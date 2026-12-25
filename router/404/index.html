@@ -152,24 +152,104 @@
       }
 
       main {
-        display: grid;
-        width: min(100% - 2rem, 1000px);
         min-height: calc(100vh - 4.5rem);
-        margin: 0 auto;
-        padding: clamp(2rem, 6vw, 4rem) 0;
+      }
+
+      .error-hero {
+        position: relative;
+        display: flex;
+        min-height: calc(100vh - 4.5rem);
+        align-items: center;
+        overflow: hidden;
+        isolation: isolate;
+        padding: clamp(2rem, 6vw, 5rem);
+        background: radial-gradient(
+          ellipse at center,
+          #fff,
+          #edf5f3 65%,
+          #eaf2f1
+        );
+      }
+
+      .tile-field {
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+      }
+
+      .hero-tile {
+        position: absolute;
+        display: grid;
+        width: clamp(4.5rem, 8vw, 6.25rem);
+        aspect-ratio: 1;
         place-items: center;
+        border: 1px solid rgba(32, 39, 51, 0.07);
+        border-radius: 1rem;
+        background: rgba(255, 255, 255, 0.72);
+        box-shadow: 0 0.4rem 1rem rgba(32, 39, 51, 0.1);
+        animation: drift 7s ease-in-out infinite;
+      }
+
+      .hero-tile img {
+        width: 62%;
+        height: 62%;
+        object-fit: contain;
+      }
+
+      .tile-morse {
+        top: 13%;
+        left: 14%;
+        animation-delay: -1.5s;
+      }
+
+      .tile-books {
+        top: 18%;
+        right: 16%;
+        animation-delay: -4s;
+      }
+
+      .tile-semaphore {
+        bottom: 16%;
+        left: 21%;
+        animation-delay: -3s;
+      }
+
+      .tile-home {
+        right: 11%;
+        bottom: 13%;
+        animation-delay: -5.5s;
+      }
+
+      @keyframes drift {
+        0%,
+        100% {
+          transform: translateY(0) rotate(-4deg);
+        }
+
+        50% {
+          transform: translateY(-0.8rem) rotate(3deg);
+        }
       }
 
       .error-card {
-        width: min(100%, 44rem);
-        padding: clamp(1.5rem, 6vw, 3.5rem);
+        position: relative;
+        z-index: 1;
+        width: min(100%, 43rem);
+        margin-left: clamp(0rem, 3vw, 3rem);
+        padding: clamp(1.5rem, 5vw, 3.25rem);
         border-radius: 1rem;
-        background: var(--surface);
+        background: rgba(255, 255, 255, 0.88);
         box-shadow: 0 0.75rem 2rem rgba(32, 39, 51, 0.1);
+        backdrop-filter: blur(10px);
       }
 
       .eyebrow {
-        margin: 0 0 0.75rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        margin: 0 0 1.25rem;
         color: var(--accent);
         font-size: 0.8rem;
         font-weight: 700;
@@ -177,16 +257,35 @@
         text-transform: uppercase;
       }
 
-      h1 {
+      .eyebrow::before {
+        width: 0.55rem;
+        height: 0.55rem;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 0 0.25rem rgba(20, 125, 112, 0.12);
+        content: "";
+      }
+
+      .error-code {
         margin: 0;
-        font-size: clamp(2rem, 7vw, 3.5rem);
-        letter-spacing: -0.05em;
-        line-height: 1.05;
+        color: var(--accent);
+        font-size: clamp(4.75rem, 16vw, 8rem);
+        font-weight: 800;
+        letter-spacing: -0.09em;
+        line-height: 0.78;
+      }
+
+      h1 {
+        max-width: 11ch;
+        margin: 1.5rem 0 0;
+        font-size: clamp(2rem, 5vw, 3rem);
+        letter-spacing: -0.045em;
+        line-height: 1.08;
       }
 
       .description {
-        max-width: 38rem;
-        margin: 1rem 0 0;
+        max-width: 34rem;
+        margin: 0.9rem 0 0;
         color: var(--muted);
         font-size: 1rem;
         line-height: 1.7;
@@ -196,7 +295,7 @@
         display: flex;
         flex-wrap: wrap;
         gap: 0.75rem;
-        margin-top: 1.75rem;
+        margin-top: 1.5rem;
       }
 
       .button {
@@ -211,7 +310,10 @@
         font-size: 0.9rem;
         font-weight: 650;
         text-decoration: none;
-        transition: background-color 160ms ease, transform 160ms ease;
+        transition:
+          background-color 160ms ease,
+          transform 160ms ease,
+          box-shadow 160ms ease;
       }
 
       .button:hover {
@@ -221,6 +323,7 @@
       .button-primary {
         background: var(--accent);
         color: #fff;
+        box-shadow: 0 0.4rem 0.9rem rgba(20, 125, 112, 0.18);
       }
 
       .button-primary:hover {
@@ -237,6 +340,12 @@
         background: rgba(20, 125, 112, 0.08);
       }
 
+      .hint {
+        margin: 1.5rem 0 0;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+
       a:focus-visible,
       button:focus-visible {
         outline: 2px solid var(--accent);
@@ -244,6 +353,15 @@
       }
 
       @media (max-width: 560px) {
+        .error-hero {
+          align-items: center;
+          padding: 1.25rem;
+        }
+
+        .error-card {
+          margin: 0;
+        }
+
         .site-nav > a {
           display: none;
         }
@@ -259,12 +377,40 @@
         .button {
           width: 100%;
         }
+
+        .tile-morse {
+          top: 5%;
+          left: 4%;
+        }
+
+        .tile-books {
+          top: 6%;
+          right: 4%;
+        }
+
+        .tile-semaphore {
+          bottom: 4%;
+          left: 5%;
+        }
+
+        .tile-home {
+          right: 5%;
+          bottom: 4%;
+        }
       }
 
       @media (max-width: 480px) {
         .brand {
           gap: 0.4rem;
           font-size: 0.9rem;
+        }
+
+        .error-card {
+          padding: 1.4rem;
+        }
+
+        .error-code {
+          font-size: clamp(4.5rem, 24vw, 6rem);
         }
       }
 
@@ -274,6 +420,10 @@
         *::after {
           scroll-behavior: auto !important;
           transition-duration: 0.01ms !important;
+        }
+
+        .hero-tile {
+          animation: none;
         }
       }
     </style>
@@ -310,17 +460,35 @@
       </nav>
     </header>
     <main>
-      <section class="error-card" aria-labelledby="error-title">
-        <p class="eyebrow">Error 404</p>
-        <h1 id="error-title">This page isn’t here.</h1>
-        <p class="description">
-          The page you’re looking for may have moved, or the link may be out of
-          date. Head back home or try the previous page.
-        </p>
-        <nav class="actions" aria-label="Page recovery">
-          <a class="button button-primary" href="/">Go to homepage</a>
-          <a class="button button-secondary" id="back-link" href="/">Go back</a>
-        </nav>
+      <section class="error-hero" aria-labelledby="error-title">
+        <div class="tile-field" aria-hidden="true">
+          <div class="hero-tile tile-morse">
+            <img src="/icons/morse.png" alt="" />
+          </div>
+          <div class="hero-tile tile-books">
+            <img src="/icons/booklog.png" alt="" />
+          </div>
+          <div class="hero-tile tile-semaphore">
+            <img src="/icons/semaphore.png" alt="" />
+          </div>
+          <div class="hero-tile tile-home">
+            <img src="/icons/favicon.png" alt="" />
+          </div>
+        </div>
+        <div class="error-card">
+          <p class="eyebrow">Page not found</p>
+          <p class="error-code" aria-hidden="true">404</p>
+          <h1 id="error-title">Looks like you took a wrong turn.</h1>
+          <p class="description">
+            The page you’re looking for may have moved, or the link may be out
+            of date. Let’s get you back to something familiar.
+          </p>
+          <nav class="actions" aria-label="Page recovery">
+            <a class="button button-primary" href="/">Explore the homepage</a>
+            <a class="button button-secondary" id="back-link" href="/">Go back</a>
+          </nav>
+          <p class="hint">You can also use the links above to find your way.</p>
+        </div>
       </section>
     </main>
     <script>

@@ -1,511 +1,616 @@
-﻿<!DOCTYPE html>
+﻿<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title data-site-title="About Me">About Me</title>
-  <script src="/shared/site-domain.js"></script>
-  <link rel="icon" type="image/x-icon" href="../icons/favicon.png">
-  <style>
-    :root {
-      color-scheme: light;
-      --background: #f5f7fa;
-      --surface: #fff;
-      --text: #202733;
-      --muted: #596273;
-      --accent: #147d70;
-      --accent-hover: #10675d;
-    }
-
-    * {
-      box-sizing: border-box;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      min-height: 100vh;
-      margin: 0;
-      background-color: var(--background);
-      background-image: radial-gradient(rgba(32, 39, 51, 0.1) 1px, transparent 1px);
-      background-size: 20px 20px;
-      color: var(--text);
-    }
-
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 5;
-      display: flex;
-      align-items: center;
-      height: 4.5rem;
-      padding: 0 clamp(1rem, 5vw, 3.5rem);
-      border-bottom: 1px solid rgba(32, 39, 51, 0.08);
-      background: rgba(255, 255, 255, 0.82);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-    }
-
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.6rem;
-      color: var(--text);
-      font-size: 1.05rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      text-decoration: none;
-      white-space: nowrap;
-    }
-
-    .brand-mark {
-      width: 2.5rem;
-      height: 2.5rem;
-      object-fit: contain;
-    }
-
-    .site-nav {
-      display: flex;
-      align-items: center;
-      gap: clamp(0.75rem, 2vw, 1.5rem);
-      margin-left: auto;
-    }
-
-    .site-nav a {
-      color: inherit;
-      font-size: 0.9rem;
-      font-weight: 550;
-      text-decoration: none;
-      white-space: nowrap;
-    }
-
-    .menu {
-      position: relative;
-      display: none;
-    }
-
-    .menu-toggle {
-      display: grid;
-      width: 2.5rem;
-      height: 2.5rem;
-      place-items: center;
-      border: 0;
-      border-radius: 50%;
-      background: none;
-      color: inherit;
-      font-size: 1.4rem;
-      cursor: pointer;
-    }
-
-    .menu-toggle:hover {
-      background: rgba(127, 127, 127, 0.12);
-    }
-
-    .dropdown {
-      position: absolute;
-      top: calc(100% + 0.25rem);
-      right: 0;
-      z-index: 2;
-      width: 10rem;
-      overflow: hidden;
-      border: 1px solid rgba(32, 39, 51, 0.1);
-      border-radius: 0.6rem;
-      background: var(--surface);
-      box-shadow: 0 0.6rem 1.5rem rgba(32, 39, 51, 0.15);
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(-0.5rem);
-      transition: opacity 0.2s ease, transform 0.2s ease;
-    }
-
-    .menu.open .dropdown {
-      opacity: 1;
-      pointer-events: auto;
-      transform: translateY(0);
-    }
-
-    .dropdown a {
-      display: block;
-      padding: 0.65rem 0.9rem;
-      color: var(--text);
-      text-decoration: none;
-    }
-
-    .dropdown a:hover,
-    .dropdown a:focus-visible {
-      background: rgba(20, 125, 112, 0.1);
-      color: var(--accent);
-    }
-
-    .site-nav a:hover,
-    .site-nav a:focus-visible {
-      color: var(--accent);
-    }
-
-    main {
-      width: min(100% - 2rem, 1000px);
-      margin: 0 auto;
-      padding: clamp(2rem, 6vw, 4rem) 0;
-    }
-
-    .page-heading {
-      margin-bottom: 2rem;
-    }
-
-    .page-heading h1 {
-      margin: 0 0 0.5rem;
-      font-size: clamp(2rem, 5vw, 3rem);
-      letter-spacing: -0.04em;
-    }
-
-    .page-heading p {
-      margin: 0;
-      color: var(--muted);
-    }
-
-    .about-layout {
-      display: grid;
-      grid-template-columns: 12rem minmax(0, 1fr);
-      align-items: start;
-      gap: 1.5rem;
-    }
-
-    .section-tabs {
-      position: sticky;
-      top: 6rem;
-      display: grid;
-      gap: 0.35rem;
-      padding: 0.5rem;
-      border-radius: 0.875rem;
-      background: var(--surface);
-      box-shadow: 0 0.4rem 1rem rgba(32, 39, 51, 0.08);
-    }
-
-    .section-tab {
-      padding: 0.75rem 0.875rem;
-      border: 0;
-      border-radius: 0.5rem;
-      background: transparent;
-      color: var(--muted);
-      font-size: 0.95rem;
-      font-weight: 600;
-      text-align: left;
-      cursor: pointer;
-    }
-
-    .section-tab:hover {
-      background: rgba(20, 125, 112, 0.08);
-      color: var(--accent);
-    }
-
-    .section-tab[aria-selected="true"] {
-      background: rgba(20, 125, 112, 0.12);
-      color: var(--accent);
-    }
-
-    .section-tab:focus-visible,
-    .mobile-section-select:focus-visible,
-    .site-nav a:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 3px;
-    }
-
-    .mobile-section-select {
-      display: none;
-      width: 100%;
-      margin-bottom: 1rem;
-      padding: 0.75rem;
-      border: 1px solid #cbd2dc;
-      border-radius: 0.5rem;
-      background: var(--surface);
-      color: var(--text);
-      font-size: 1rem;
-    }
-
-    .visually-hidden {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      clip-path: inset(50%);
-    }
-
-    .section-panel {
-      min-height: 17rem;
-      padding: clamp(1.25rem, 4vw, 2rem);
-      border-radius: 1rem;
-      background: var(--surface);
-      box-shadow: 0 0.75rem 2rem rgba(32, 39, 51, 0.1);
-    }
-
-    .section-panel[hidden] {
-      display: none;
-    }
-
-    .entry-list {
-      display: grid;
-      gap: 1rem;
-    }
-
-    .entry-card {
-      overflow: hidden;
-      border: 1px solid rgba(32, 39, 51, 0.1);
-      border-radius: 0.75rem;
-      background: var(--surface);
-    }
-
-    .entry-header {
-      display: flex;
-      align-items: center;
-      gap: 0.875rem;
-      padding: 1rem 1rem 0;
-    }
-
-    .entry-logo {
-      display: grid;
-      width: 3.25rem;
-      height: 3.25rem;
-      flex: 0 0 auto;
-      place-items: center;
-      padding: 0.25rem;
-      border: 1px solid rgba(32, 39, 51, 0.08);
-      border-radius: 0.625rem;
-      background: #fff;
-      object-fit: contain;
-    }
-
-    .entry-heading {
-      min-width: 0;
-    }
-
-    .entry-heading h3 {
-      margin: 0;
-      font-size: 1.05rem;
-    }
-
-    .entry-period {
-      margin: 0.2rem 0 0;
-      color: var(--muted);
-      font-size: 0.875rem;
-    }
-
-    .entry-body {
-      display: grid;
-      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-      gap: 1rem;
-      padding: 1rem;
-    }
-
-    .entry-image {
-      display: block;
-      width: 100%;
-
-      border-radius: 0.5rem;
-      background: #f5f7fa;
-      object-fit: cover;
-    }
-
-    .entry-description {
-      margin: 0 !important;
-      color: var(--text);
-      line-height: 1.65;
-    }
-
-    .entry-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem 1rem;
-      padding: 0 1rem 1rem;
-    }
-
-    .entry-links a {
-      color: var(--accent);
-      font-size: 0.9rem;
-      font-weight: 600;
-      text-decoration-thickness: 1px;
-      text-underline-offset: 0.2em;
-    }
-
-    .entry-links a:hover {
-      color: var(--accent-hover);
-    }
-
-    .entry-links a:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 3px;
-    }
-
-    .section-panel h2 {
-      margin: 0 0 0.75rem;
-      font-size: 1.5rem;
-    }
-
-    .section-panel p {
-      max-width: 65ch;
-      margin: 0 0 1rem;
-      color: var(--text);
-      line-height: 1.75;
-    }
-
-    .section-panel p:last-child {
-      margin-bottom: 0;
-    }
-
-    .about-quote {
-      max-width: 60ch;
-      margin: 0 0 1.25rem;
-      padding-left: 0.75rem;
-      border-left: 2px solid rgba(89, 98, 115, 0.35);
-      color: var(--muted);
-      font-size: 0.875rem;
-      font-style: italic;
-      line-height: 1.6;
-    }
-
-    @media (max-width: 760px) {
-      .entry-body {
-        grid-template-columns: 1fr;
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title data-site-title="About Me">About Me</title>
+    <script src="/shared/site-domain.js"></script>
+    <link rel="icon" type="image/x-icon" href="../icons/favicon.png" />
+    <style>
+      :root {
+        color-scheme: light;
+        --background: #f5f7fa;
+        --surface: #fff;
+        --text: #202733;
+        --muted: #596273;
+        --accent: #147d70;
+        --accent-hover: #10675d;
       }
 
-      .entry-image {
-        height: 14rem;
+      * {
+        box-sizing: border-box;
+        font-family:
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
       }
-    }
 
-    @media (max-width: 600px) {
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        background-color: var(--background);
+        background-image: radial-gradient(
+          rgba(32, 39, 51, 0.1) 1px,
+          transparent 1px
+        );
+        background-size: 20px 20px;
+        color: var(--text);
+      }
+
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        height: 4.5rem;
+        padding: 0 clamp(1rem, 5vw, 3.5rem);
+        border-bottom: 1px solid rgba(32, 39, 51, 0.08);
+        background: rgba(255, 255, 255, 0.82);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+      }
+
       .brand {
-        gap: 0.4rem;
-        font-size: 0.9rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        color: var(--text);
+        font-size: 1.05rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        text-decoration: none;
+        white-space: nowrap;
       }
 
-      .site-nav > a {
-        display: none;
+      .brand-mark {
+        width: 2.5rem;
+        height: 2.5rem;
+        object-fit: contain;
+      }
+
+      .site-nav {
+        display: flex;
+        align-items: center;
+        gap: clamp(0.75rem, 2vw, 1.5rem);
+        margin-left: auto;
+      }
+
+      .site-nav a {
+        color: inherit;
+        font-size: 0.9rem;
+        font-weight: 550;
+        text-decoration: none;
+        white-space: nowrap;
       }
 
       .menu {
-        display: block;
-      }
-
-      .about-layout {
-        display: block;
-      }
-
-      .section-tabs {
+        position: relative;
         display: none;
       }
 
-      .mobile-section-select {
-        display: block;
+      .menu-toggle {
+        display: grid;
+        width: 2.5rem;
+        height: 2.5rem;
+        place-items: center;
+        border: 0;
+        border-radius: 50%;
+        background: none;
+        color: inherit;
+        font-size: 1.4rem;
+        cursor: pointer;
       }
-    }
 
-    @media (prefers-reduced-motion: reduce) {
-      *,
-      *::before,
-      *::after {
-        scroll-behavior: auto !important;
-        transition-duration: 0.01ms !important;
+      .menu-toggle:hover {
+        background: rgba(127, 127, 127, 0.12);
       }
-    }
-  </style>
-</head>
-<body>
-  <header>
-    <a class="brand" href="/">
-      <img class="brand-mark" src="../icons/favicon.png" alt="">
-      <span data-site-domain>Website</span>
-    </a>
-    <nav class="site-nav" aria-label="Main navigation">
-      <a href="/">Home</a>
-      <a href="/about" aria-current="page">About</a>
-      <a href="/#projects">Projects</a>
-      <a href="/Account">Account / Sign in</a>
-      <div class="menu">
-        <button
-          class="menu-toggle"
-          type="button"
-          aria-label="Open navigation menu"
-          aria-expanded="false"
-          aria-controls="navigation-menu"
-          onclick="toggleMenu(event)"
+
+      .dropdown {
+        position: absolute;
+        top: calc(100% + 0.25rem);
+        right: 0;
+        z-index: 2;
+        width: 10rem;
+        overflow: hidden;
+        border: 1px solid rgba(32, 39, 51, 0.1);
+        border-radius: 0.6rem;
+        background: var(--surface);
+        box-shadow: 0 0.6rem 1.5rem rgba(32, 39, 51, 0.15);
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(-0.5rem);
+        transition:
+          opacity 0.2s ease,
+          transform 0.2s ease;
+      }
+
+      .menu.open .dropdown {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(0);
+      }
+
+      .dropdown a {
+        display: block;
+        padding: 0.65rem 0.9rem;
+        color: var(--text);
+        text-decoration: none;
+      }
+
+      .dropdown a:hover,
+      .dropdown a:focus-visible {
+        background: rgba(20, 125, 112, 0.1);
+        color: var(--accent);
+      }
+
+      .site-nav a:hover,
+      .site-nav a:focus-visible {
+        color: var(--accent);
+      }
+
+      main {
+        width: min(100% - 2rem, 1000px);
+        margin: 0 auto;
+        padding: clamp(2rem, 6vw, 4rem) 0;
+      }
+
+      .page-heading {
+        margin-bottom: 2rem;
+      }
+
+      .page-heading h1 {
+        margin: 0 0 0.5rem;
+        font-size: clamp(2rem, 5vw, 3rem);
+        letter-spacing: -0.04em;
+      }
+
+      .page-heading p {
+        margin: 0;
+        color: var(--muted);
+      }
+
+      .about-layout {
+        display: grid;
+        grid-template-columns: 12rem minmax(0, 1fr);
+        align-items: start;
+        gap: 1.5rem;
+      }
+
+      .section-tabs {
+        position: sticky;
+        top: 6rem;
+        display: grid;
+        gap: 0.35rem;
+        padding: 0.5rem;
+        border-radius: 0.875rem;
+        background: var(--surface);
+        box-shadow: 0 0.4rem 1rem rgba(32, 39, 51, 0.08);
+      }
+
+      .section-tab {
+        padding: 0.75rem 0.875rem;
+        border: 0;
+        border-radius: 0.5rem;
+        background: transparent;
+        color: var(--muted);
+        font-size: 0.95rem;
+        font-weight: 600;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .section-tab:hover {
+        background: rgba(20, 125, 112, 0.08);
+        color: var(--accent);
+      }
+
+      .section-tab[aria-selected="true"] {
+        background: rgba(20, 125, 112, 0.12);
+        color: var(--accent);
+      }
+
+      .section-tab:focus-visible,
+      .mobile-section-select:focus-visible,
+      .site-nav a:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+
+      .mobile-section-select {
+        display: none;
+        width: 100%;
+        margin-bottom: 1rem;
+        padding: 0.75rem;
+        border: 1px solid #cbd2dc;
+        border-radius: 0.5rem;
+        background: var(--surface);
+        color: var(--text);
+        font-size: 1rem;
+      }
+
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        clip-path: inset(50%);
+      }
+
+      .section-panel {
+        min-height: 17rem;
+        padding: clamp(1.25rem, 4vw, 2rem);
+        border-radius: 1rem;
+        background: var(--surface);
+        box-shadow: 0 0.75rem 2rem rgba(32, 39, 51, 0.1);
+      }
+
+      .section-panel[hidden] {
+        display: none;
+      }
+
+      .entry-list {
+        display: grid;
+        gap: 1rem;
+      }
+
+      .entry-card {
+        overflow: hidden;
+        border: 1px solid rgba(32, 39, 51, 0.1);
+        border-radius: 0.75rem;
+        background: var(--surface);
+      }
+
+      .entry-header {
+        display: flex;
+        align-items: center;
+        gap: 0.875rem;
+        padding: 1rem 1rem 0;
+      }
+
+      .entry-logo {
+        display: grid;
+        width: 3.25rem;
+        height: 3.25rem;
+        flex: 0 0 auto;
+        place-items: center;
+        padding: 0.25rem;
+        border: 1px solid rgba(32, 39, 51, 0.08);
+        border-radius: 0.625rem;
+        background: #fff;
+        object-fit: contain;
+      }
+
+      .entry-heading {
+        min-width: 0;
+      }
+
+      .entry-heading h3 {
+        margin: 0;
+        font-size: 1.05rem;
+      }
+
+      .entry-period {
+        margin: 0.2rem 0 0;
+        color: var(--muted);
+        font-size: 0.875rem;
+      }
+
+      .entry-body {
+        display: grid;
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+        gap: 1rem;
+        padding: 1rem;
+      }
+
+      .entry-image {
+        display: block;
+        width: 100%;
+
+        border-radius: 0.5rem;
+        background: #f5f7fa;
+        object-fit: cover;
+      }
+
+      .entry-description {
+        margin: 0 !important;
+        color: var(--text);
+        line-height: 1.65;
+      }
+
+      .entry-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1rem;
+        padding: 0 1rem 1rem;
+      }
+
+      .entry-links a {
+        color: var(--accent);
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.2em;
+      }
+
+      .entry-links a:hover {
+        color: var(--accent-hover);
+      }
+
+      .entry-links a:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+
+      .section-panel h2 {
+        margin: 0 0 0.75rem;
+        font-size: 1.5rem;
+      }
+
+      .section-panel p {
+        max-width: 65ch;
+        margin: 0 0 1rem;
+        color: var(--text);
+        line-height: 1.75;
+      }
+
+      .section-panel p:last-child {
+        margin-bottom: 0;
+      }
+
+      .about-quote {
+        max-width: 60ch;
+        margin: 0 0 1.25rem;
+        padding-left: 0.75rem;
+        border-left: 2px solid rgba(89, 98, 115, 0.35);
+        color: var(--muted);
+        font-size: 0.875rem;
+        font-style: italic;
+        line-height: 1.6;
+      }
+
+      @media (max-width: 760px) {
+        .entry-body {
+          grid-template-columns: 1fr;
+        }
+
+        .entry-image {
+          height: 14rem;
+        }
+      }
+
+      @media (max-width: 600px) {
+        .brand {
+          gap: 0.4rem;
+          font-size: 0.9rem;
+        }
+
+        .site-nav > a {
+          display: none;
+        }
+
+        .menu {
+          display: block;
+        }
+
+        .about-layout {
+          display: block;
+        }
+
+        .section-tabs {
+          display: none;
+        }
+
+        .mobile-section-select {
+          display: block;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/">
+        <img class="brand-mark" src="../icons/favicon.png" alt="" />
+        <span data-site-domain>Website</span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/#projects">Projects</a>
+        <a href="/Account">Account / Sign in</a>
+        <div class="menu">
+          <button
+            class="menu-toggle"
+            type="button"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="navigation-menu"
+            onclick="toggleMenu(event)"
+          >
+            <span aria-hidden="true">⋮</span>
+          </button>
+          <div class="dropdown" id="navigation-menu">
+            <a href="/">Home</a>
+            <a href="/about" aria-current="page">About</a>
+            <a href="/#projects">Projects</a>
+            <a href="/Account">Account / Sign in</a>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <div class="page-heading">
+        <h1>About Me</h1>
+      </div>
+
+      <div class="about-layout">
+        <nav
+          class="section-tabs"
+          role="tablist"
+          aria-label="About me sections"
+          aria-orientation="vertical"
         >
-          <span aria-hidden="true">⋮</span>
-        </button>
-        <div class="dropdown" id="navigation-menu">
-          <a href="/">Home</a>
-          <a href="/about" aria-current="page">About</a>
-          <a href="/#projects">Projects</a>
-          <a href="/Account">Account / Sign in</a>
+          <button
+            class="section-tab"
+            id="tab-about"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panel-about"
+            tabindex="0"
+            data-panel="about"
+          >
+            About
+          </button>
+          <button
+            class="section-tab"
+            id="tab-competitions"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-competitions"
+            tabindex="-1"
+            data-panel="competitions"
+          >
+            Competitions
+          </button>
+          <button
+            class="section-tab"
+            id="tab-experiences"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-experiences"
+            tabindex="-1"
+            data-panel="experiences"
+          >
+            Experiences
+          </button>
+          <button
+            class="section-tab"
+            id="tab-hobbies"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-hobbies"
+            tabindex="-1"
+            data-panel="hobbies"
+          >
+            Hobbies
+          </button>
+        </nav>
+
+        <label class="visually-hidden" for="mobile-section-select"
+          >Choose an about me section</label
+        >
+        <select class="mobile-section-select" id="mobile-section-select">
+          <option value="about">About</option>
+          <option value="competitions">Competitions</option>
+          <option value="experiences">Experiences</option>
+          <option value="hobbies">Hobbies</option>
+        </select>
+
+        <div class="section-content">
+          <section
+            class="section-panel"
+            id="panel-about"
+            role="tabpanel"
+            aria-labelledby="tab-about"
+          >
+            <h2>About</h2>
+            <blockquote class="about-quote">
+              Not every step forward is a step in the right direction.
+            </blockquote>
+            <p>
+              My name is Andi Hakim Azfar, though most people know me as Hakim.
+              I've always been interested in technology and mathematics,
+              particularly the logic behind how things work. Ever since I was a
+              child, I've enjoyed figuring things out, exploring ideas, and
+              finding solutions to problems that interest me.
+            </p>
+            <p>
+              This portfolio showcases some of my hobbies, experiences, and
+              achievements.
+            </p>
+          </section>
+          <section
+            class="section-panel"
+            id="panel-competitions"
+            role="tabpanel"
+            aria-labelledby="tab-competitions"
+            hidden
+          >
+            <h2>Competitions</h2>
+            <div
+              class="entry-list"
+              data-source="./competitions.json"
+              data-label="Competition"
+            ></div>
+          </section>
+          <section
+            class="section-panel"
+            id="panel-experiences"
+            role="tabpanel"
+            aria-labelledby="tab-experiences"
+            hidden
+          >
+            <h2>Experiences</h2>
+            <div
+              class="entry-list"
+              data-source="./experiences.json"
+              data-label="Experience"
+            ></div>
+          </section>
+          <section
+            class="section-panel"
+            id="panel-hobbies"
+            role="tabpanel"
+            aria-labelledby="tab-hobbies"
+            hidden
+          >
+            <h2>Hobbies</h2>
+            <p>
+              Talk about what you enjoy doing in your free time and any
+              interests you would like people to know about.
+            </p>
+          </section>
         </div>
       </div>
-    </nav>
-  </header>
+    </main>
 
-  <main>
-    <div class="page-heading">
-      <h1>About Me</h1>
-    
-    </div>
+    <script>
+      function toggleMenu(event) {
+        event.stopPropagation();
+        const menu = document.querySelector(".menu");
+        const button = menu.querySelector(".menu-toggle");
+        const isOpen = menu.classList.toggle("open");
+        button.setAttribute("aria-expanded", String(isOpen));
+      }
 
-    <div class="about-layout">
-      <nav class="section-tabs" role="tablist" aria-label="About me sections" aria-orientation="vertical">
-        <button class="section-tab" id="tab-about" type="button" role="tab" aria-selected="true" aria-controls="panel-about" tabindex="0" data-panel="about">About</button>
-        <button class="section-tab" id="tab-competitions" type="button" role="tab" aria-selected="false" aria-controls="panel-competitions" tabindex="-1" data-panel="competitions">Competitions</button>
-        <button class="section-tab" id="tab-experiences" type="button" role="tab" aria-selected="false" aria-controls="panel-experiences" tabindex="-1" data-panel="experiences">Experiences</button>
-        <button class="section-tab" id="tab-hobbies" type="button" role="tab" aria-selected="false" aria-controls="panel-hobbies" tabindex="-1" data-panel="hobbies">Hobbies</button>
-      </nav>
-
-      <label class="visually-hidden" for="mobile-section-select">Choose an about me section</label>
-      <select class="mobile-section-select" id="mobile-section-select">
-        <option value="about">About</option>
-        <option value="competitions">Competitions</option>
-        <option value="experiences">Experiences</option>
-        <option value="hobbies">Hobbies</option>
-      </select>
-
-      <div class="section-content">
-        <section class="section-panel" id="panel-about" role="tabpanel" aria-labelledby="tab-about">
-          <h2>About</h2>
-          <blockquote class="about-quote">Not every step forward is a step in the right direction.</blockquote>
-          <p>My name is Andi Hakim Azfar, though most people know me as Hakim. I've always been interested in technology and mathematics, particularly the logic behind how things work. Ever since I was a child, I've enjoyed figuring things out, exploring ideas, and finding solutions to problems that interest me.</p>
-          <p>This portfolio showcases some of my hobbies, experiences, and achievements.</p>
-        </section>
-        <section class="section-panel" id="panel-competitions" role="tabpanel" aria-labelledby="tab-competitions" hidden>
-          <h2>Competitions</h2>
-          <div class="entry-list" data-source="./competitions.json" data-label="Competition"></div>
-        </section>
-        <section class="section-panel" id="panel-experiences" role="tabpanel" aria-labelledby="tab-experiences" hidden>
-          <h2>Experiences</h2>
-          <div class="entry-list" data-source="./experiences.json" data-label="Experience"></div>
-        </section>
-        <section class="section-panel" id="panel-hobbies" role="tabpanel" aria-labelledby="tab-hobbies" hidden>
-          <h2>Hobbies</h2>
-          <p>Talk about what you enjoy doing in your free time and any interests you would like people to know about.</p>
-        </section>
-      </div>
-    </div>
-  </main>
-
-  <script>
-    function toggleMenu(event) {
-      event.stopPropagation();
-      const menu = document.querySelector(".menu");
-      const button = menu.querySelector(".menu-toggle");
-      const isOpen = menu.classList.toggle("open");
-      button.setAttribute("aria-expanded", String(isOpen));
-    }
-
-    document.addEventListener("click", () => {
-      const menu = document.querySelector(".menu");
-      menu.classList.remove("open");
-      menu.querySelector(".menu-toggle").setAttribute("aria-expanded", "false");
-    });
-  </script>
-  <script src="./about.js" defer></script>
-</body>
+      document.addEventListener("click", () => {
+        const menu = document.querySelector(".menu");
+        menu.classList.remove("open");
+        menu
+          .querySelector(".menu-toggle")
+          .setAttribute("aria-expanded", "false");
+      });
+    </script>
+    <script src="./about.js" defer></script>
+  </body>
 </html>
