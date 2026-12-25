@@ -1,22 +1,21 @@
 const { createRequire } = require("module");
 const path = require("path");
-const pool = require("../../../../services/sql");
+const pool = require("../../../services/sql");
 const crypto = require("crypto");
 const requireFromRouter = createRequire(
-  path.resolve(__dirname, "../../../../router/package.json"),
+  path.resolve(__dirname, "../../../router/package.json"),
 );
 const bcrypt = requireFromRouter("bcryptjs");
-
 
 async function createUniqueToken(userId, conn = pool) {
   let token;
   let exists = true;
 
   while (exists) {
-    token = crypto.randomBytes(32).toString('hex');
+    token = crypto.randomBytes(32).toString("hex");
     const [rows] = await conn.execute(
       "SELECT 1 FROM api_sessions WHERE token = ? LIMIT 1",
-      [token]
+      [token],
     );
     exists = rows.length > 0;
   }
@@ -24,13 +23,13 @@ async function createUniqueToken(userId, conn = pool) {
   await conn.execute(
     `INSERT INTO api_sessions (token, user_id, created_at, last_used)
      VALUES (?, ?, UTC_TIMESTAMP(3), UTC_TIMESTAMP(3))`,
-    [token, userId]
+    [token, userId],
   );
 
   return token;
 }
 
-async function getUserIdFromSession(cookie,res) {
+async function getUserIdFromSession(cookie, res) {
   if (!cookie) return null;
 
   const [rows] = await pool.execute(
@@ -42,7 +41,7 @@ async function getUserIdFromSession(cookie,res) {
      FROM api_sessions
      WHERE token = ?
      LIMIT 1`,
-    [cookie]
+    [cookie],
   );
   if (rows.length === 0) return null;
 
@@ -66,13 +65,13 @@ async function getUserIdFromSession(cookie,res) {
     } finally {
       conn.release();
     }
-     res.cookie("session", refreshedToken, {
-     httpOnly: true,
-     secure: true,
-     sameSite: "lax",
-     maxAge: 14 * 24 * 60 * 60 * 1000,
-     path: "/",
-     domain: process.env.WEBSITE_DOMAIN,
+    res.cookie("session", refreshedToken, {
+      httpOnly: true,
+      secure: true,
+      sameSite: "lax",
+      maxAge: 14 * 24 * 60 * 60 * 1000,
+      path: "/",
+      domain: process.env.WEBSITE_DOMAIN,
     });
     return { userId: session.user_id };
   }
@@ -80,7 +79,7 @@ async function getUserIdFromSession(cookie,res) {
   if (session.needs_touch) {
     await pool.execute(
       "UPDATE api_sessions SET last_used = UTC_TIMESTAMP(3) WHERE token = ?",
-      [cookie]
+      [cookie],
     );
   }
 
@@ -94,7 +93,7 @@ async function getUser(userId) {
      FROM api_users
      WHERE id = ?
      LIMIT 1`,
-    [userId]
+    [userId],
   );
   if (rows.length === 0) return null;
 
@@ -123,5 +122,4 @@ module.exports = {
   getUser,
   getUserFromSession,
   checkAccountPassword,
-
 };
