@@ -8,7 +8,9 @@ const {
   sendNotFoundPage,
 } = require("./host-routing");
 
-require("dotenv").config({ path: path.resolve(__dirname, "../apps/.env") });
+const appsEnv = require("dotenv").config({
+  path: path.resolve(__dirname, "../apps/.env"),
+});
 require("dotenv").config({
   path: path.resolve(__dirname, "../services/.env"),
 });
@@ -18,7 +20,8 @@ require("dotenv").config({
 assertWebsiteDomainConfigured();
 
 const domain = normalizeDomain(process.env.WEBSITE_DOMAIN);
-const port = Number(process.env.PORT);
+// Prefer the router's configured port over a generic PORT inherited by PM2.
+const port = Number(appsEnv.parsed?.PORT ?? process.env.PORT);
 const appsDirectory = path.resolve(__dirname, "../apps");
 const servicesDirectory = path.resolve(__dirname, "../services");
 const applications = new Map();

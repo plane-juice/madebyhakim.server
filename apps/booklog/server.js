@@ -9,6 +9,5 @@ module.exports = (express) => {
   );
   require("./index")(router);
   router.use(express.static(path.join(__dirname, "frontend")));
-
   return router;
 };
