@@ -10,6 +10,9 @@ const {
 
 require("dotenv").config({ path: path.resolve(__dirname, "../apps/.env") });
 require("dotenv").config({
+  path: path.resolve(__dirname, "../services/.env"),
+});
+require("dotenv").config({
   path: path.resolve(__dirname, "../source/nodejs (4)/nodejs/.env"),
 });
 assertWebsiteDomainConfigured();
