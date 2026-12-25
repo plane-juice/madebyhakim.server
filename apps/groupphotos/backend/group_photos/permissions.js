@@ -1,10 +1,10 @@
-const pool = require("../../../../services/sql");
+const pool = require("../../../../services/sql").groupphotos;
 
 /**
  * Checks whether a user has a specific album permission
  * Owner is handled outside this function
  */
-async function hasPermission(userId, permission, albumId = null) {
+async function hasPermission(userId, permission, albumId = null, groupId = null) {
 
   let query;
   let params;
@@ -17,12 +17,15 @@ async function hasPermission(userId, permission, albumId = null) {
         ON g.id = a.group_id
       LEFT JOIN photos_users_linked_to_roles ulr
         ON ulr.user_id = ?
+        AND ulr.group_id = g.id
       LEFT JOIN photos_roles r
         ON r.id = ulr.role_id
+        AND r.group_id = g.id
       LEFT JOIN photos_roles_linked_to_albums rla
         ON rla.role_id = r.id
         AND rla.album_id = a.id
       WHERE a.id = ?
+        AND (? IS NULL OR g.id = ?)
         AND (
           g.owner_id = ?
           OR FIND_IN_SET(?, r.global_permissions)
@@ -34,31 +37,33 @@ async function hasPermission(userId, permission, albumId = null) {
       LIMIT 1
     `;
 
-    params = [userId, albumId, userId, permission, permission];
+    params = [userId, albumId, groupId, groupId, userId, permission, permission];
 
   } else {
-
     query = `
       SELECT 1
       FROM photos_groups g
       LEFT JOIN photos_users_linked_to_roles ulr
         ON ulr.user_id = ?
+        AND ulr.group_id = g.id
       LEFT JOIN photos_roles r
         ON r.id = ulr.role_id
-      WHERE
-        g.owner_id = ?
-        OR FIND_IN_SET(?, r.global_permissions)
+        AND r.group_id = g.id
+      WHERE g.id = ?
+        AND (
+          g.owner_id = ?
+          OR FIND_IN_SET(?, r.global_permissions)
+        )
       LIMIT 1
     `;
-
-    params = [userId, userId, permission];
+    params = [userId, groupId, userId, permission];
   }
 
   const [[row]] = await pool.execute(query, params);
 
   return !!row;
 }
-async function canViewAlbum(userId,albumId){
+async function canViewAlbum(userId, albumId, groupId = null){
     const [[row]] = await pool.execute(
         `
         SELECT 1
@@ -70,7 +75,9 @@ async function canViewAlbum(userId,albumId){
     LEFT JOIN photos_users_linked_to_roles ulr
       ON ulr.role_id = rla.role_id
       AND ulr.user_id = ?
+      AND ulr.group_id = g.id
     WHERE a.id = ?
+      AND (? IS NULL OR g.id = ?)
       AND (
         g.owner_id = ?
         OR ulr.user_id IS NOT NULL
@@ -78,7 +85,7 @@ async function canViewAlbum(userId,albumId){
     LIMIT 1
             
         `,
-        [userId,albumId,userId]
+        [userId, albumId, groupId, groupId, userId]
     );
 
     return !!row;

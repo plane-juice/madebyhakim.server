@@ -9,7 +9,7 @@ const router = express.Router();
 const multer = requireFromRouter("multer");
 const { savePfp } = require("./pfp.service.js");
 const upload = multer({ storage: multer.memoryStorage() });
-const pool = require("../../../../services/sql");
+const pool = require("../../../../services/sql").groupphotos;
 const { getUserFromSession: getUser } = require("../../../www/backend/auth.js");
 const { canViewAlbum, hasPermission } = require("./permissions.js");
 const storage = require("../../../../services/storage");
@@ -153,7 +153,7 @@ router.post(
 
     const { groupId } = req.params;
 
-    if (!(await hasPermission(user.id, "modify_group")))
+    if (!(await hasPermission(user.id, "modify_group", null, groupId)))
       return res.status(403).json({
         error: "Only the group owner can change the group picture",
       });
@@ -189,7 +189,7 @@ router.delete("/group_photos/:groupId/member/:userId", async (req, res) => {
         error: "Only the group owner can remove members",
       });
   } else {
-    if (!(await hasPermission(user.id, "kick_members")))
+    if (!(await hasPermission(user.id, "kick_members", null, groupId)))
       return res.status(403).json({
         error: "Forbidden",
       });

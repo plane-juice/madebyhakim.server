@@ -9,7 +9,7 @@ const router = express.Router();
 const multer = requireFromRouter("multer");
 const sharp = requireFromRouter("sharp");
 const FileType = requireFromRouter("file-type");
-const pool = require("../../../../services/sql");
+const pool = require("../../../../services/sql").groupphotos;
 const { getUserFromSession: getUser } = require("../../../www/backend/auth.js");
 const { canViewAlbum, hasPermission } = require("./permissions.js");
 const mime = requireFromRouter("mime-types");
@@ -123,12 +123,12 @@ router.get(
 
     const { albumId, fileId } = req.params;
 
-    if (!(await canViewAlbum(user.id, albumId))) {
+    if (!(await canViewAlbum(user.id, albumId, req.params.groupId))) {
       return res.status(403).json({ error: "No album access" });
     }
     const [[fileInfo]] = await pool.execute(
-      "SELECT mime, ext,name FROM photos_photos WHERE id= ? LIMIT 1",
-      [fileId],
+      "SELECT mime, ext,name FROM photos_photos WHERE id = ? AND album_id = ? LIMIT 1",
+      [fileId, albumId],
     );
     serveFile(
       req,
@@ -174,9 +174,9 @@ router.post("/group_photos/:groupId/:albumId/download", async (req, res) => {
     });
   }
 
-  const { albumId } = req.params;
+  const { groupId, albumId } = req.params;
 
-  if (!(await canViewAlbum(user.id, albumId))) {
+  if (!(await canViewAlbum(user.id, albumId, groupId))) {
     return res.status(403).json({
       error: "No album access",
     });
@@ -198,9 +198,9 @@ router.post("/group_photos/:groupId/:albumId/download", async (req, res) => {
     `
       SELECT id, mime, ext, name
       FROM photos_photos
-      WHERE id IN (${placeholders})
+      WHERE album_id = ? AND id IN (${placeholders})
       `,
-    ids,
+    [albumId, ...ids],
   );
 
   const files = [];
@@ -237,9 +237,9 @@ router.post(
       });
     }
 
-    const { albumId } = req.params;
+    const { groupId, albumId } = req.params;
 
-    if (!(await canViewAlbum(user.id, albumId))) {
+    if (!(await canViewAlbum(user.id, albumId, groupId))) {
       return res.status(403).json({
         error: "No album access",
       });
@@ -261,9 +261,9 @@ router.post(
       `
       SELECT id, mime, ext, name
       FROM photos_photos
-      WHERE id IN (${placeholders})
+      WHERE album_id = ? AND id IN (${placeholders})
       `,
-      ids,
+      [albumId, ...ids],
     );
 
     const files = [];
@@ -306,14 +306,14 @@ router.get(
       return res.status(401).json({ error: "You must be logged in" });
     }
 
-    const { albumId, fileId } = req.params;
+    const { groupId, albumId, fileId } = req.params;
 
-    if (!(await canViewAlbum(user.id, albumId))) {
+    if (!(await canViewAlbum(user.id, albumId, groupId))) {
       return res.status(403).json({ error: "No album access" });
     }
     const [[fileInfo]] = await pool.execute(
-      "SELECT mime, ext,name FROM photos_photos WHERE id= ? LIMIT 1",
-      [fileId],
+      "SELECT mime, ext,name FROM photos_photos WHERE id = ? AND album_id = ? LIMIT 1",
+      [fileId, albumId],
     );
     const previewPath = path.join(BASE_DIR, "previews", fileId);
     console.log(fileInfo);
@@ -346,9 +346,9 @@ router.get("/group_photos/:groupId/:albumId/:fileId/full", async (req, res) => {
     return res.status(401).json({ error: "You must be logged in" });
   }
 
-  const { albumId, fileId } = req.params;
+  const { groupId, albumId, fileId } = req.params;
 
-  if (!(await canViewAlbum(user.id, albumId))) {
+  if (!(await canViewAlbum(user.id, albumId, groupId))) {
     return res.status(403).json({ error: "No album access" });
   }
 
@@ -356,8 +356,8 @@ router.get("/group_photos/:groupId/:albumId/:fileId/full", async (req, res) => {
 
   if (fs.existsSync(full)) {
     const [[fileInfo]] = await pool.execute(
-      "SELECT mime, ext,name FROM photos_photos WHERE id= ? LIMIT 1",
-      [fileId],
+      "SELECT mime, ext,name FROM photos_photos WHERE id = ? AND album_id = ? LIMIT 1",
+      [fileId, albumId],
     );
     return serveFile(
       req,
@@ -396,6 +396,10 @@ router.post(
     const user = await getUser(req.cookies.session, res);
     if (!user.signed_in)
       return res.status(401).json({ error: "login required" });
+    const { groupId, albumId } = req.params;
+    if (!(await hasPermission(user.id, "upload_file", albumId, groupId))) {
+      return res.status(403).json({ error: "Forbidden" });
+    }
     const { index, filename } = req.body;
 
     const tempDir = path.join(BASE_DIR, "temp_chunks", user.id + filename);
@@ -413,8 +417,9 @@ router.post("/group_photos/:groupId/:albumId/merge", async (req, res) => {
 
   const { groupId, albumId } = req.params;
   const { filename, totalChunks } = req.body;
+  let photoId = null;
 
-  if (!(await hasPermission(user.id, "upload_file", albumId)))
+  if (!(await hasPermission(user.id, "upload_file", albumId, groupId)))
     return res.status(403).json({ error: "Forbidden" });
 
   const tempDir = path.join(BASE_DIR, "temp_chunks", user.id + filename);
@@ -434,7 +439,7 @@ VALUES (?,?,?,?,?,?)`,
         "bin",
       ],
     );
-    const photoId = result.insertId;
+    photoId = result.insertId;
 
     const finalPath = path.join(BASE_DIR, "fulls", String(photoId));
 
@@ -464,11 +469,10 @@ VALUES (?,?,?,?,?,?)`,
 
     const mime = type?.mime || "application/octet-stream";
 
-    await pool.execute("UPDATE photos_photos SET mime=?, ext=? WHERE id=?", [
-      mime,
-      ext,
-      photoId,
-    ]);
+    await pool.execute(
+      "UPDATE photos_photos SET mime=?, ext=? WHERE id=? AND album_id=?",
+      [mime, ext, photoId, albumId],
+    );
 
     const mimeType = mime.startsWith("image/")
       ? "image"
@@ -498,6 +502,17 @@ VALUES (?,?,?,?,?,?)`,
 
     res.json({ success: true, photo_id: photoId });
   } catch (err) {
+    if (photoId) {
+      await pool.execute(
+        "DELETE FROM photos_photos WHERE id = ? AND album_id = ?",
+        [photoId, albumId],
+      );
+      for (const directory of ["fulls", "previews", "thumbnails"]) {
+        try {
+          fs.unlinkSync(path.join(BASE_DIR, directory, String(photoId)));
+        } catch (_) {}
+      }
+    }
     console.error(err);
     res.status(500).json({ error: "Upload failed" });
   }
@@ -512,18 +527,21 @@ router.post(
     if (!user.signed_in)
       return res.status(401).json({ error: "You must be logged in" });
 
-    const { photoId } = req.params;
+    const { groupId, albumId, photoId } = req.params;
 
     const [[photo]] = await pool.execute(
       `
-            SELECT owner_id FROM photos_photos WHERE id=? LIMIT 1
+            SELECT owner_id
+            FROM photos_photos
+            WHERE id = ? AND album_id = ?
+            LIMIT 1
             `,
-      [photoId],
+      [photoId, albumId],
     );
 
     if (!photo) return res.status(404).json({ error: "Photo not found" });
     if (photo.owner_id != user.id)
-      if (!(await hasPermission(user.id, "delete_file", albumId))) {
+      if (!(await hasPermission(user.id, "delete_file", albumId, groupId))) {
         return res.status(403).json({ error: "Forbidden" });
       }
 
@@ -531,7 +549,10 @@ router.post(
     try {
       await conn.beginTransaction();
 
-      await conn.execute(`DELETE FROM photos_photos WHERE id = ?`, [photoId]);
+      await conn.execute(
+        `DELETE FROM photos_photos WHERE id = ? AND album_id = ?`,
+        [photoId, albumId],
+      );
 
       // Best-effort filesystem cleanup
       try {

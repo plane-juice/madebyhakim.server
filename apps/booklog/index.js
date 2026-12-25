@@ -13,7 +13,7 @@ const {
   getUserFromSession,
   checkAccountPassword,
 } = require("../www/backend/auth.js");
-const pool = require("../../services/sql/index.js");
+const pool = require("../../services/sql/index.js").booklog;
 
 const {
   readFileBuffer,
@@ -422,7 +422,7 @@ module.exports = (app) => {
     const libraryId = await getLibraryIdFromCookie(req);
     if (!libraryId) return res.status(401).json({ error: "Not authenticated" });
 
-    const { id, password } = req.body;
+    const { id, password, review } = req.body;
     const bookId = normalizeId(id);
 
     const [[library]] = await pool.execute(
@@ -437,24 +437,54 @@ module.exports = (app) => {
       return res.status(401).json({ error: "Incorrect passwordd" });
 
     const now = Date.now();
+    const rating = review?.rating == null ? null : Number(review.rating);
+    const reviewText =
+      typeof review?.text === "string" ? review.text.trim().slice(0, 5000) : null;
 
-    await pool.execute(
-      `
-      UPDATE booklog_borrow_history
-      SET end = ?
-      WHERE book_id_in_library = ? AND library_id =? AND end IS NULL 
-      ORDER BY start DESC
-      LIMIT 1
-    `,
-      [now, bookId, libraryId],
-    );
+    if (rating !== null && (!Number.isInteger(rating) || rating < 1 || rating > 5)) {
+      return res.status(400).json({ error: "Rating must be between 1 and 5" });
+    }
 
-    await pool.execute(
-      "UPDATE booklog_books SET available = 1 WHERE book_id_in_library = ? AND library_id =?",
-      [bookId, libraryId],
-    );
+    const conn = await pool.getConnection();
+    try {
+      await conn.beginTransaction();
 
-    res.json({ success: true });
+      const [[activeBorrow]] = await conn.execute(
+        `SELECT id
+         FROM booklog_borrow_history
+         WHERE book_id_in_library = ? AND library_id = ? AND end IS NULL
+         ORDER BY start DESC
+         LIMIT 1
+         FOR UPDATE`,
+        [bookId, libraryId],
+      );
+
+      if (!activeBorrow) {
+        await conn.rollback();
+        return res.status(409).json({ error: "No active borrow found" });
+      }
+
+      await conn.execute(
+        `UPDATE booklog_borrow_history
+         SET end = ?, rating = ?, review_text = ?
+         WHERE id = ?`,
+        [now, rating, reviewText, activeBorrow.id],
+      );
+
+      await conn.execute(
+        "UPDATE booklog_books SET available = 1 WHERE book_id_in_library = ? AND library_id = ?",
+        [bookId, libraryId],
+      );
+
+      await conn.commit();
+      res.json({ success: true });
+    } catch (err) {
+      await conn.rollback();
+      console.error("Return error:", err);
+      res.status(500).json({ error: "Failed to return book" });
+    } finally {
+      conn.release();
+    }
   });
   /*----------------- UPDATE LIBRARY ----------------- */
 
@@ -464,10 +494,12 @@ module.exports = (app) => {
       return res.status(401).json({ error: "Not authenticated" });
     }
 
+    const { password, perms = {} } = req.body;
     const [[library]] = await pool.execute(
       `SELECT permissions_without_password,password_hash FROM booklog_libraries WHERE id = ?`,
       [libraryId],
     );
+    if (!library) return res.status(404).json({ error: "Library not found" });
     if (!(password && (await bcrypt.compare(password, library.password_hash))))
       return res.status(401).json({ error: "Not authenticated" });
     // Convert stored SET string → JS Set
@@ -477,7 +509,7 @@ module.exports = (app) => {
         : [],
     );
 
-    for (const [key, value] of Object.entries(req.body.perms)) {
+    for (const [key, value] of Object.entries(perms)) {
       if (value === true) {
         permissions.add(key);
       } else {
@@ -494,6 +526,63 @@ module.exports = (app) => {
     );
 
     res.json({ success: true, permissions: newPermissions });
+  });
+
+  app.post("/Library/EditLibraryInfo", async (req, res) => {
+    const libraryId = await getLibraryIdFromCookie(req);
+    if (!libraryId) return res.status(401).json({ error: "Not authenticated" });
+
+    const { password, description } = req.body;
+    const [[library]] = await pool.execute(
+      "SELECT owner_id, password_hash FROM booklog_libraries WHERE id = ?",
+      [libraryId],
+    );
+    if (!library) return res.status(404).json({ error: "Library not found" });
+
+    const user = await getUserFromSession(req.cookies.session, res);
+    const isOwner = user.signed_in && String(user.id) === String(library.owner_id);
+    const validPassword =
+      typeof password === "string" &&
+      await bcrypt.compare(password, library.password_hash);
+
+    if (!isOwner && !validPassword) {
+      return res.status(401).json({ error: "Incorrect password" });
+    }
+
+    await pool.execute(
+      "UPDATE booklog_libraries SET description = ? WHERE id = ?",
+      [typeof description === "string" ? description.slice(0, 10000) : "", libraryId],
+    );
+
+    res.json({ success: true });
+  });
+
+  app.post("/Library/Rate", async (req, res) => {
+    const libraryId = await getLibraryIdFromCookie(req);
+    if (!libraryId) return res.status(401).json({ error: "Not authenticated" });
+
+    const { id, rating } = req.body;
+    const bookId = normalizeId(id);
+    const numericRating = Number(rating);
+
+    if (!Number.isInteger(numericRating) || numericRating < 1 || numericRating > 5) {
+      return res.status(400).json({ error: "Rating must be between 1 and 5" });
+    }
+
+    const [result] = await pool.execute(
+      `UPDATE booklog_borrow_history
+       SET rating = ?
+       WHERE book_id_in_library = ? AND library_id = ? AND end IS NOT NULL
+       ORDER BY end DESC
+       LIMIT 1`,
+      [numericRating, bookId, libraryId],
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(409).json({ error: "No completed borrow found" });
+    }
+
+    res.json({ success: true });
   });
 
   /* ----------------- UPDATE BOOK ----------------- */
@@ -658,7 +747,10 @@ module.exports = (app) => {
 
       // 1️⃣ Get library ID once
       const [[library]] = await pool.execute(
-        `SELECT id, name FROM booklog_libraries WHERE name = ? LIMIT 1`,
+        `SELECT id, name, description, created_at
+         FROM booklog_libraries
+         WHERE name = ?
+         LIMIT 1`,
         [libraryName],
       );
 
@@ -682,7 +774,9 @@ module.exports = (app) => {
          b.book_id_in_library AS id,
          COUNT(bh.id) AS popularity
        FROM booklog_books b
-       JOIN booklog_borrow_history bh ON bh.book_id_in_library = b.book_id_in_library
+       JOIN booklog_borrow_history bh
+         ON bh.book_id_in_library = b.book_id_in_library
+        AND bh.library_id = b.library_id
        WHERE b.library_id = ?
        GROUP BY b.id
        HAVING popularity > 0
@@ -692,35 +786,28 @@ module.exports = (app) => {
       );
 
       // 4️⃣ Highest rated books (only if rated)
-      const highestRated = [
-        { id: "9780747532699" },
-        { id: "9780747538493" },
-        { id: "9780747542155" },
-        { id: "9780747546245" },
-        { id: "9780747551003" },
-        { id: "9780747581086" },
-        { id: "9780545010221" },
-        { id: "9780547928227" },
-        { id: "9780618640157" },
-      ];
-      // await pool.execute(
-      //   `SELECT
-      //      b.book_id_in_library AS id,
-      //      AVG(bh.rating) AS rating
-      //   FROM booklog_books b
-      //   JOIN booklog_borrow_history bh ON bh.book_id_in_library = b.book_id_in_library
-      //   WHERE b.library_id = ?
-      //      AND bh.rating IS NOT NULL
-      //   GROUP BY b.id
-      //   HAVING rating > 0
-      //   ORDER BY rating DESC
-      //   LIMIT 10`,
-      //   [libraryId],
-      // );
+      const [highestRated] = await pool.execute(
+        `SELECT
+           b.book_id_in_library AS id,
+           AVG(bh.rating) AS rating
+         FROM booklog_books b
+         JOIN booklog_borrow_history bh
+           ON bh.book_id_in_library = b.book_id_in_library
+          AND bh.library_id = b.library_id
+         WHERE b.library_id = ?
+           AND bh.rating IS NOT NULL
+         GROUP BY b.id
+         HAVING rating > 0
+         ORDER BY rating DESC
+         LIMIT 10`,
+        [libraryId],
+      );
 
       // 5️⃣ Response
       return res.json({
         library_name: library.name,
+        description: library.description,
+        created_at: library.created_at,
         books,
         mostPopular,
         highestRated,
@@ -780,7 +867,7 @@ module.exports = (app) => {
 
     const [history] = await pool.execute(
       `
-    SELECT start, end, rating
+    SELECT start, end, rating, review_text
     FROM booklog_borrow_history
     WHERE book_id_in_library = ?
       AND library_id = ?
@@ -874,18 +961,22 @@ module.exports = (app) => {
         return res.status(401).json({ error: "Invalid password" });
       }
 
-      // Delete DB first
+      // Resolve and validate the filesystem path before modifying data.
+      const resolvedPath = path.resolve(libraryFolder, name);
+      const libraryRoot = path.resolve(libraryFolder) + path.sep;
+      if (!resolvedPath.startsWith(libraryRoot)) {
+        return res.status(400).json({ error: "Invalid library path" });
+      }
+
       await pool.execute(`DELETE FROM booklog_libraries WHERE id = ?`, [
         library.id,
       ]);
 
-      // Resolve & validate path
-      const resolvedPath = path.resolve(libraryFolder, name);
-      if (!resolvedPath.startsWith(path.resolve(libraryFolder))) {
-        return res.status(400).json({ error: "Invalid library path" });
+      try {
+        await fs.promises.rm(resolvedPath, { recursive: true, force: true });
+      } catch (err) {
+        console.error("Library database row deleted but filesystem cleanup failed:", err);
       }
-
-      await fs.rm(resolvedPath, { recursive: true, force: true });
 
       return res.json({ success: true });
     } catch (err) {

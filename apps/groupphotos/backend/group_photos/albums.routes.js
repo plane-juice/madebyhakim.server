@@ -9,7 +9,7 @@ const router = express.Router();
 const multer = requireFromRouter("multer");
 const { savePfp } = require("./pfp.service.js");
 const upload = multer({ storage: multer.memoryStorage() });
-const pool = require("../../../../services/sql");
+const pool = require("../../../../services/sql").groupphotos;
 const { getUserFromSession: getUser } = require("../../../www/backend/auth.js");
 const { canViewAlbum, hasPermission } = require("./permissions.js");
 
@@ -36,7 +36,7 @@ router.get(
         return res.status(400).json({ error: "Invalid parameters" });
       }
 
-      if (!(await canViewAlbum(user.id, albumId))) {
+      if (!(await canViewAlbum(user.id, albumId, groupId))) {
         return res.status(403).json({ error: "No album access" });
       }
 
@@ -79,7 +79,7 @@ router.post(
 
     const { albumId } = req.params;
 
-    if (!(await hasPermission(user.id, "modify_album", albumId)))
+    if (!(await hasPermission(user.id, "modify_album", albumId, req.params.groupId)))
       return res.status(403).json({
         error: "Forbidden",
       });
@@ -110,7 +110,7 @@ router.post("/group_photos/:groupId/create_album", async (req, res) => {
   const { groupId } = req.params;
   const { name = "new album", restricted_album = false } = req.body;
 
-  if (!(await hasPermission(user.id, "create_album")))
+  if (!(await hasPermission(user.id, "create_album", null, groupId)))
     return res.status(403).json({
       error: "Forbidden",
     });
@@ -143,7 +143,7 @@ router.post("/group_photos/:groupId/create_album", async (req, res) => {
     await conn.commit();
     await savePfp({
       baseDir: path.join(BASE_DIR, "system/albumpfp"),
-      id: groupId,
+      id: albumId,
       file: req.file,
     });
 
@@ -174,7 +174,7 @@ router.delete("/group_photos/:groupId/:albumId", async (req, res) => {
 
   const { groupId, albumId } = req.params;
 
-  if (!(await hasPermission(user.id, "delete_album", albumId)))
+  if (!(await hasPermission(user.id, "delete_album", albumId, groupId)))
     return res.status(403).json({
       error: "Forbidden",
     });

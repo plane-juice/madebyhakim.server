@@ -88,7 +88,7 @@ async function EditBook(id, edits, password) {
 
 async function EditSettings(newSettings, password) {
   const body = { ...newSettings, password };
-  const res = await fetch(ServerAdress + "/EditSettings", {
+  const res = await fetch(ServerAdress + "/UpdateLibrarySettings", {
     method: "POST", credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -192,10 +192,10 @@ async function ChangeBookCover(bookID, coverBlob, password) {
 }
 
 // ── DeleteLibrary ────────────────────────────────────────────
-// SERVER: POST /DeleteLibrary  body: JSON { name, password }
+// SERVER: POST /RemoveLibrary  body: JSON { name, password }
 async function DeleteLibrary(name, password) {
   try {
-    const res = await fetch(ServerAdress + "/DeleteLibrary", {
+    const res = await fetch(ServerAdress + "/RemoveLibrary", {
       method: "POST", credentials: "include",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name, password }),
