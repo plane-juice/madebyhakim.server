@@ -222,7 +222,7 @@ async function removeAlbumRolePermission(groupId, albumId, roleId) {
 
 async function signOut() {
   if (!await showConfirm("Sign out", "You'll be signed out of this device.")) return;
-  await fetch(window.siteDomains.rootUrl("/api/LogOut"), { method: "POST", credentials: "include" });
+  await fetch(window.siteDomains.apiUrl("/LogOut"), { method: "POST", credentials: "include" });
   location.href = "/login";
 }
 

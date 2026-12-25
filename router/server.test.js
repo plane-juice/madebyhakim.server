@@ -38,7 +38,7 @@ describe("Host router", () => {
     ]);
   });
 
-  it.each(["example.test", ...appHosts])(
+  it.each(["example.test", `api.example.test`, ...appHosts])(
     "routes %s to its frontend",
     async (host) => {
       const response = await request(router).get("/").set("Host", host);

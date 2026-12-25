@@ -59,6 +59,7 @@ if (!wwwRouter) {
     "The apps/www folder must export the default website router.",
   );
 }
+applications.set(`api.${domain}`, wwwRouter);
 
 const server = express();
 server.locals.services = services;
@@ -68,9 +69,34 @@ server.use(cookieParser());
 
 server.use((req, res, next) => {
   const hostname = normalizeDomain(req.hostname);
-  const app = hostname === domain ? wwwRouter : applications.get(hostname);
+  const app = hostname === domain
+    ? wwwRouter
+    : applications.get(hostname);
 
   if (!app) return next();
+  if (hostname === `api.${domain}`) {
+    const origin = req.headers.origin;
+    if (typeof origin === "string") {
+      try {
+        const originUrl = new URL(origin);
+        if (
+          (originUrl.protocol === "https:" || originUrl.protocol === "http:") &&
+          (originUrl.hostname === domain ||
+            originUrl.hostname.endsWith(`.${domain}`))
+        ) {
+          res.header("Access-Control-Allow-Origin", origin);
+          res.header("Vary", "Origin");
+          res.header("Access-Control-Allow-Credentials", "true");
+          res.header(
+            "Access-Control-Allow-Headers",
+            "Content-Type, Authorization",
+          );
+          res.header("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
+        }
+      } catch {}
+    }
+    if (req.method === "OPTIONS") return res.sendStatus(204);
+  }
   return app(req, res, next);
 });
 

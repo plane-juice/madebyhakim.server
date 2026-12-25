@@ -26,6 +26,7 @@
     baseDomain,
     rootUrl: (path = "") => withPath(originFor(baseDomain), path),
     appUrl: (app, path = "") => withPath(originFor(`${app}.${baseDomain}`), path),
+    apiUrl: (path = "") => withPath(originFor(`api.${baseDomain}`), path),
   });
 
   function updateDynamicContent() {

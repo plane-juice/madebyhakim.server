@@ -390,8 +390,9 @@
     formData.append("pfp", file);
 
     try {
-      const res = await fetch("/api/UploadPFP", {
+      const res = await fetch(window.siteDomains.apiUrl("/UploadPFP"), {
         method: "POST",
+        credentials: "include",
         body: formData
       });
 
@@ -562,7 +563,7 @@ if(document.getElementsByClassName("connected-grid").length==0){
 }
 }
 
-  (async ()=>{const res = await fetch("/api/Me", {
+  (async ()=>{const res = await fetch(window.siteDomains.apiUrl("/Me"), {
   method: "POST",
   credentials: "include"
 })
@@ -626,7 +627,7 @@ const humanReadable = `${formattedDate}, ${daysAgo}`;
 document.getElementById("member_since").innerHTML =
   "<strong>Member since:</strong> " + humanReadable;
 
-      document.getElementById("pfp").src = "/api/GetPFP/" + accountData.handle;
+      document.getElementById("pfp").src = window.siteDomains.apiUrl("/GetPFP/" + accountData.handle);
       
       
   })()
@@ -645,7 +646,7 @@ document.getElementById("member_since").innerHTML =
     menu.querySelector(".menu-toggle").setAttribute("aria-expanded", "false");
   });
  async function LogOut(){
-       await  fetch("/api/LogOut",{
+       await  fetch(window.siteDomains.apiUrl("/LogOut"),{
           credentials:"include",method:"POST"
       })
       window.location='/signIn'

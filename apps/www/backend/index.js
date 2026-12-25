@@ -3,12 +3,12 @@ const {
   createUniqueToken,
   getUserIdFromSession,
   getUser,
-} = require("./api/auth.js");
+} = require("./auth.js");
 const { sendMail } = require("../../../services/mail/index.js");
 const { createRequire } = require("module");
 const path = require("path");
 const requireFromRouter = createRequire(
-  path.resolve(__dirname, "../../../../router/package.json"),
+  path.resolve(__dirname, "../../../router/package.json"),
 );
 const bcrypt = requireFromRouter("bcryptjs");
 const multer = requireFromRouter("multer");
@@ -39,7 +39,7 @@ const uploadPFP = multer({
 });
 
 module.exports = (router) => {
-  router.post("/api/SignIn", async (req, res) => {
+  router.post("/SignIn", async (req, res) => {
     if (!req.body.email || !req.body.password)
       return res.status(400).json({ error: "Email and password are required" });
     const [rows] = await pool.execute(
@@ -75,7 +75,7 @@ module.exports = (router) => {
     });
   });
 
-  router.post("/api/SignUp", async (req, res) => {
+  router.post("/SignUp", async (req, res) => {
     let signupEmail;
 
     try {
@@ -172,7 +172,7 @@ If you did not request this code, you can safely ignore this email.
     }
   });
 
-  router.post("/api/ConfirmSignUp", async (req, res) => {
+  router.post("/ConfirmSignUp", async (req, res) => {
     try {
       const { email, code } = req.body || {};
 
@@ -223,7 +223,7 @@ If you did not request this code, you can safely ignore this email.
     }
   });
 
-  router.post("/api/GetUser", async (req, res) => {
+  router.post("/GetUser", async (req, res) => {
     const userData = await getUser(req.body.userId);
     if (!userData.signed_in)
       return res.status(404).json({ error: "User not found" });
@@ -233,7 +233,7 @@ If you did not request this code, you can safely ignore this email.
     return res.json(data);
   });
 
-  router.post("/api/Me", async (req, res) => {
+  router.post("/Me", async (req, res) => {
     if (!req.cookies.session)
       return res.status(404).json({ error: "Unauthenticated" });
     const session = await getUserIdFromSession(req.cookies.session, res);
@@ -246,7 +246,7 @@ If you did not request this code, you can safely ignore this email.
     return res.json(userData);
   });
 
-  router.get("/api/GetPFP/:UserHandle", async (req, res) => {
+  router.get("/GetPFP/:UserHandle", async (req, res) => {
     const UserHandle = req.params.UserHandle;
     const imagePath = path.join(PFPPath, UserHandle + ".jpg");
     res.sendFile(imagePath, (err) => {
@@ -255,7 +255,7 @@ If you did not request this code, you can safely ignore this email.
       }
     });
   });
-  router.post("/api/UploadPFP", async (req, res) => {
+  router.post("/UploadPFP", async (req, res) => {
     uploadPFP.single("pfp")(req, res, async (err) => {
       // 1️⃣ Multer errors
       if (err instanceof multer.MulterError) {
@@ -305,7 +305,7 @@ If you did not request this code, you can safely ignore this email.
       }
     });
   });
-  router.post("/api/LogOut", async (req, res) => {
+  router.post("/LogOut", async (req, res) => {
     res.cookie("session", "exp", {
       httpOnly: true,
       secure: true,
