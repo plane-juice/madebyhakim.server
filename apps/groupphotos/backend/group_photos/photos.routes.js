@@ -13,9 +13,12 @@ const pool = require("../../../../services/sql");
 const { getUserFromSession: getUser } = require("../../../www/backend/auth.js");
 const { canViewAlbum, hasPermission } = require("./permissions.js");
 const mime = requireFromRouter("mime-types");
-const { compressVideo, getFirstFrame } = require("../../../../services/ffmpeg");
 const archiver = requireFromRouter("archiver");
 const storage = require("../../../../services/storage");
+const {
+  enqueueVideoProcessing,
+  getVideoProcessingStatus,
+} = require("./video-processing.js");
 
 const upload = multer({ storage: multer.memoryStorage() });
 const BASE_DIR = storage.ensureDirectory("groupPhotos");
@@ -52,22 +55,6 @@ async function createThumbnail(inputPath, outputPath, mimeType) {
     return;
   }
 
-  // VIDEO
-  if (mimeType == "video") {
-    try {
-      const buffer = await getFirstFrame(inputPath);
-      const thumbnail = await sharp(buffer)
-        .rotate()
-        .resize(160, 160, { fit: "cover" })
-        .jpeg({ quality: 70, mozjpeg: true })
-        .toBuffer();
-      fs.writeFileSync(outputPath, thumbnail);
-    } catch (err) {
-      fs.writeFileSync(outputPath, await createPlaceholder("Video"));
-    }
-    return;
-  }
-
   fs.writeFileSync(outputPath, await createPlaceholder("File"));
 }
 
@@ -82,12 +69,6 @@ async function createPreview(inputPath, outputPath, mimeType) {
       .toBuffer();
 
     fs.writeFileSync(outputPath, preview);
-    return;
-  }
-
-  // VIDEO
-  if (mimeType == "video") {
-    await compressVideo(inputPath, outputPath);
     return;
   }
 
@@ -463,10 +444,7 @@ VALUES (?,?,?,?,?,?)`,
 
     fs.rmSync(tempDir, { recursive: true, force: true });
 
-    const buffer = fs.readFileSync(finalPath);
-
-    const type = await FileType.fromBuffer(buffer);
-
+    const type = await FileType.fromFile(finalPath);
     const mime = type?.mime || "application/octet-stream";
 
     await pool.execute(
@@ -480,6 +458,16 @@ VALUES (?,?,?,?,?,?)`,
         ? "video"
         : "application/octet-stream";
     console.log(mime);
+
+    if (mimeType === "video") {
+      await enqueueVideoProcessing(photoId, albumId);
+      return res.status(202).json({
+        success: true,
+        photo_id: photoId,
+        status: "queued",
+      });
+    }
+
     await createThumbnail(
       finalPath,
       path.join(BASE_DIR, "thumbnails", String(photoId)),
@@ -517,6 +505,29 @@ VALUES (?,?,?,?,?,?)`,
     res.status(500).json({ error: "Upload failed" });
   }
 });
+
+router.get(
+  "/group_photos/:groupId/:albumId/:photoId/processing",
+  async (req, res) => {
+    const user = await getUser(req.cookies.session, res);
+    if (!user.signed_in) {
+      return res.status(401).json({ error: "login required" });
+    }
+
+    const { groupId, albumId, photoId } = req.params;
+    if (!(await canViewAlbum(user.id, albumId, groupId))) {
+      return res.status(403).json({ error: "No album access" });
+    }
+
+    const status = await getVideoProcessingStatus(photoId, albumId);
+    if (!status) return res.status(404).json({ error: "Video job not found" });
+
+    return res.json({
+      status,
+      error: status === "failed" ? "Video processing failed." : null,
+    });
+  },
+);
 
 /* ---------------- delete photo ---------------- */
 

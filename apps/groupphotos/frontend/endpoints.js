@@ -186,7 +186,45 @@ async function movePhoto(groupId, fromAlbumId, toAlbumId, photoId) {
 // Leaves room for multipart overhead under a 20 MiB Nginx body limit.
 // progressCallback(0–100) fires as chunks complete.
 // Returns merge response (server assembles the final file).
-async function uploadFile(groupId, albumId, file, progressCallback = () => {}) {
+async function getVideoProcessingStatus(groupId, albumId, photoId) {
+  const response = await fetch(
+    `${BASE}/${groupId}/${albumId}/${photoId}/processing`,
+    { credentials: "include" },
+  );
+  if (!response.ok) {
+    throw new Error(`Video status check failed (HTTP ${response.status})`);
+  }
+  return response.json();
+}
+
+async function waitForVideoProcessing(
+  groupId,
+  albumId,
+  photoId,
+  statusCallback = () => {},
+) {
+  while (true) {
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    const processing = await getVideoProcessingStatus(
+      groupId,
+      albumId,
+      photoId,
+    );
+    statusCallback(processing.status);
+
+    if (processing.status === "ready") return;
+    if (processing.status === "failed") {
+      throw new Error(processing.error || "Video processing failed.");
+    }
+  }
+}
+
+async function uploadFile(
+  groupId,
+  albumId,
+  file,
+  progressCallback = () => {},
+) {
   const CHUNK_SIZE = MAX_UPLOAD_FILE_SIZE;
   const MAX_PARALLEL = 8;
   const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
@@ -231,7 +269,6 @@ async function uploadFile(groupId, albumId, file, progressCallback = () => {}) {
     );
   }
   return response.json();
-
 }
 
 // ─── members ──────────────────────────────────────────────────────────────────

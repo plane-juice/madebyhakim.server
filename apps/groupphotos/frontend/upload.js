@@ -40,8 +40,11 @@ async function uploadOne(rawFile) {
   el.appendChild(name);
   trackersEl.appendChild(el);
 
+  const groupId = currentGroup.id;
+  const albumId = currentAlbum.id;
+  let result;
   try {
-    await uploadFile(currentGroup.id, currentAlbum.id, file, (progress) => {
+    result = await uploadFile(groupId, albumId, file, (progress) => {
       status.textContent = progress + "%";
       if (progress === 100) {
         status.textContent = file.type.startsWith("video/")
@@ -57,8 +60,37 @@ async function uploadOne(rawFile) {
     return;
   }
 
+  if (result.status === "queued" || result.status === "processing") {
+    waitForVideoProcessing(groupId, albumId, result.photo_id, (processingStatus) => {
+      status.textContent = processingStatus === "queued"
+        ? "Queued for video processing…"
+        : "Compressing video…";
+    }).then(() => {
+      el.remove();
+      if (
+        currentGroup?.id === groupId &&
+        currentAlbum?.id === albumId
+      ) {
+        showThumbnails(currentAlbum, currentGroup).catch((error) => {
+          console.error("Could not refresh uploaded videos:", error);
+        });
+      }
+    }).catch((error) => {
+      console.error("Video processing failed:", error);
+      status.textContent = `Upload failed: ${
+        error instanceof Error ? error.message : String(error)
+      }`;
+    });
+    return;
+  }
+
   el.remove();
-  await showThumbnails(currentAlbum, currentGroup);
+  if (
+    currentGroup?.id === groupId &&
+    currentAlbum?.id === albumId
+  ) {
+    await showThumbnails(currentAlbum, currentGroup);
+  }
 }
 
 async function resizeImage(file) {
