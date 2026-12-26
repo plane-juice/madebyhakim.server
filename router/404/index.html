@@ -24,7 +24,11 @@
 
       * {
         box-sizing: border-box;
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        font-family:
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
       }
 
       body {
@@ -129,7 +133,9 @@
         opacity: 0;
         pointer-events: none;
         transform: translateY(-0.5rem);
-        transition: opacity 0.2s ease, transform 0.2s ease;
+        transition:
+          opacity 0.2s ease,
+          transform 0.2s ease;
       }
 
       .menu.open .dropdown {
@@ -463,16 +469,16 @@
       <section class="error-hero" aria-labelledby="error-title">
         <div class="tile-field" aria-hidden="true">
           <div class="hero-tile tile-morse">
-            <img src="/icons/morse.png" alt="" />
+            <img src="../../apps/www/frontend/MorseIcon.png" alt="" />
           </div>
           <div class="hero-tile tile-books">
-            <img src="/icons/booklog.png" alt="" />
+            <img src="../../apps/www/frontend/BookIcon.png" alt="" />
           </div>
           <div class="hero-tile tile-semaphore">
-            <img src="/icons/semaphore.png" alt="" />
+            <img src="../../apps/www/frontend/SemaphoreIcon.png" alt="" />
           </div>
           <div class="hero-tile tile-home">
-            <img src="/icons/favicon.png" alt="" />
+            <img src="../../apps/www/frontend/Favicon.png" alt="" />
           </div>
         </div>
         <div class="error-card">
@@ -485,7 +491,9 @@
           </p>
           <nav class="actions" aria-label="Page recovery">
             <a class="button button-primary" href="/">Explore the homepage</a>
-            <a class="button button-secondary" id="back-link" href="/">Go back</a>
+            <a class="button button-secondary" id="back-link" href="/"
+              >Go back</a
+            >
           </nav>
           <p class="hint">You can also use the links above to find your way.</p>
         </div>
@@ -503,15 +511,19 @@
       document.addEventListener("click", () => {
         const menu = document.querySelector(".menu");
         menu.classList.remove("open");
-        menu.querySelector(".menu-toggle").setAttribute("aria-expanded", "false");
+        menu
+          .querySelector(".menu-toggle")
+          .setAttribute("aria-expanded", "false");
       });
 
-      document.getElementById("back-link").addEventListener("click", (event) => {
-        if (history.length > 1) {
-          event.preventDefault();
-          history.back();
-        }
-      });
+      document
+        .getElementById("back-link")
+        .addEventListener("click", (event) => {
+          if (history.length > 1) {
+            event.preventDefault();
+            history.back();
+          }
+        });
     </script>
   </body>
 </html>

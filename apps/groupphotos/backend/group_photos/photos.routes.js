@@ -9,7 +9,7 @@ const router = express.Router();
 const multer = requireFromRouter("multer");
 const sharp = requireFromRouter("sharp");
 const FileType = requireFromRouter("file-type");
-const pool = require("../../../../services/sql").groupphotos;
+const pool = require("../../../../services/sql");
 const { getUserFromSession: getUser } = require("../../../www/backend/auth.js");
 const { canViewAlbum, hasPermission } = require("./permissions.js");
 const mime = requireFromRouter("mime-types");
@@ -127,7 +127,7 @@ router.get(
       return res.status(403).json({ error: "No album access" });
     }
     const [[fileInfo]] = await pool.execute(
-      "SELECT mime, ext,name FROM photos_photos WHERE id = ? AND album_id = ? LIMIT 1",
+      "SELECT mime, ext,name FROM groupphotos.photos WHERE id = ? AND album_id = ? LIMIT 1",
       [fileId, albumId],
     );
     serveFile(
@@ -197,7 +197,7 @@ router.post("/group_photos/:groupId/:albumId/download", async (req, res) => {
   const [rows] = await pool.execute(
     `
       SELECT id, mime, ext, name
-      FROM photos_photos
+      FROM groupphotos.photos
       WHERE album_id = ? AND id IN (${placeholders})
       `,
     [albumId, ...ids],
@@ -260,7 +260,7 @@ router.post(
     const [rows] = await pool.execute(
       `
       SELECT id, mime, ext, name
-      FROM photos_photos
+      FROM groupphotos.photos
       WHERE album_id = ? AND id IN (${placeholders})
       `,
       [albumId, ...ids],
@@ -312,7 +312,7 @@ router.get(
       return res.status(403).json({ error: "No album access" });
     }
     const [[fileInfo]] = await pool.execute(
-      "SELECT mime, ext,name FROM photos_photos WHERE id = ? AND album_id = ? LIMIT 1",
+      "SELECT mime, ext,name FROM groupphotos.photos WHERE id = ? AND album_id = ? LIMIT 1",
       [fileId, albumId],
     );
     const previewPath = path.join(BASE_DIR, "previews", fileId);
@@ -356,7 +356,7 @@ router.get("/group_photos/:groupId/:albumId/:fileId/full", async (req, res) => {
 
   if (fs.existsSync(full)) {
     const [[fileInfo]] = await pool.execute(
-      "SELECT mime, ext,name FROM photos_photos WHERE id = ? AND album_id = ? LIMIT 1",
+      "SELECT mime, ext,name FROM groupphotos.photos WHERE id = ? AND album_id = ? LIMIT 1",
       [fileId, albumId],
     );
     return serveFile(
@@ -428,7 +428,7 @@ router.post("/group_photos/:groupId/:albumId/merge", async (req, res) => {
     const ext = path.extname(filename);
 
     const [result] = await pool.execute(
-      `INSERT INTO photos_photos (album_id,created_at,name,owner_id,mime,ext)
+      `INSERT INTO groupphotos.photos (album_id,created_at,name,owner_id,mime,ext)
 VALUES (?,?,?,?,?,?)`,
       [
         albumId,
@@ -470,7 +470,7 @@ VALUES (?,?,?,?,?,?)`,
     const mime = type?.mime || "application/octet-stream";
 
     await pool.execute(
-      "UPDATE photos_photos SET mime=?, ext=? WHERE id=? AND album_id=?",
+      "UPDATE groupphotos.photos SET mime=?, ext=? WHERE id=? AND album_id=?",
       [mime, ext, photoId, albumId],
     );
 
@@ -504,7 +504,7 @@ VALUES (?,?,?,?,?,?)`,
   } catch (err) {
     if (photoId) {
       await pool.execute(
-        "DELETE FROM photos_photos WHERE id = ? AND album_id = ?",
+        "DELETE FROM groupphotos.photos WHERE id = ? AND album_id = ?",
         [photoId, albumId],
       );
       for (const directory of ["fulls", "previews", "thumbnails"]) {
@@ -532,7 +532,7 @@ router.post(
     const [[photo]] = await pool.execute(
       `
             SELECT owner_id
-            FROM photos_photos
+            FROM groupphotos.photos
             WHERE id = ? AND album_id = ?
             LIMIT 1
             `,
@@ -550,7 +550,7 @@ router.post(
       await conn.beginTransaction();
 
       await conn.execute(
-        `DELETE FROM photos_photos WHERE id = ? AND album_id = ?`,
+        `DELETE FROM groupphotos.photos WHERE id = ? AND album_id = ?`,
         [photoId, albumId],
       );
 

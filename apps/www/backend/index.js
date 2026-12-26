@@ -43,7 +43,7 @@ module.exports = (router) => {
     if (!req.body.email || !req.body.password)
       return res.status(400).json({ error: "Email and password are required" });
     const [rows] = await pool.execute(
-      "SELECT id, password_hash, email, handle FROM api_users WHERE email = ? LIMIT 1",
+      "SELECT id, password_hash, email, handle FROM users WHERE email = ? LIMIT 1",
       [req.body.email],
     );
 
@@ -103,7 +103,7 @@ module.exports = (router) => {
       signupEmail = email;
 
       const [rows] = await pool.execute(
-        "SELECT 1 FROM api_users WHERE email = ? LIMIT 1",
+        "SELECT 1 FROM users WHERE email = ? LIMIT 1",
         [email],
       );
 
@@ -197,14 +197,14 @@ If you did not request this code, you can safely ignore this email.
         handle =
           "new_user" + Math.floor(Math.random() * 9000000000 + 1000000000);
         const [rows] = await pool.execute(
-          "SELECT handle FROM api_users WHERE handle = ?",
+          "SELECT handle FROM users WHERE handle = ?",
           [handle],
         );
         uniqueHandle = rows.length == 0;
       }
 
       const [result] = await pool.execute(
-        "INSERT INTO api_users (email, password_hash, handle, display_name,created_at) VALUES (?, ?, ?, ?,UTC_TIMESTAMP(3))",
+        "INSERT INTO users (email, password_hash, handle, display_name,created_at) VALUES (?, ?, ?, ?,UTC_TIMESTAMP(3))",
         [email, await bcrypt.hash(password, 10), handle, "New user"],
       );
 
@@ -278,8 +278,8 @@ If you did not request this code, you can safely ignore this email.
 
         const [rows] = await pool.execute(
           `SELECT u.handle
-         FROM api_sessions s
-         JOIN api_users u ON s.user_id = u.id
+         FROM sessions s
+         JOIN users u ON s.user_id = u.id
          WHERE s.token = ?`,
           [cookie],
         );
@@ -317,7 +317,7 @@ If you did not request this code, you can safely ignore this email.
     const cookie = req.cookies.session;
     if (cookie)
       await pool.execute(
-        `DELETE FROM api_sessions WHERE api_sessions.token = ?`,
+        `DELETE FROM sessions WHERE sessions.token = ?`,
         [cookie],
       );
     return res.sendStatus(200);

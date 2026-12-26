@@ -9,7 +9,7 @@ const router = express.Router();
 const multer = requireFromRouter("multer");
 const { savePfp } = require("./pfp.service.js");
 const upload = multer({ storage: multer.memoryStorage() });
-const pool = require("../../../../services/sql").groupphotos;
+const pool = require("../../../../services/sql");
 const { getUserFromSession: getUser } = require("../../../www/backend/auth.js");
 const { canViewAlbum, hasPermission } = require("./permissions.js");
 
@@ -44,7 +44,7 @@ router.get(
       const [photos] = await pool.execute(
         `
       SELECT id, name,owner_id
-      FROM photos_photos
+      FROM groupphotos.photos
       WHERE album_id = ?
         AND id < ?
       ORDER BY id DESC
@@ -120,7 +120,7 @@ router.post("/group_photos/:groupId/create_album", async (req, res) => {
     await conn.beginTransaction();
 
     const [result] = await conn.execute(
-      `INSERT INTO photos_albums (group_id, name, created_at)
+      `INSERT INTO groupphotos.albums (group_id, name, created_at)
              VALUES (?, ?, ?)`,
       [groupId, name, Date.now()],
     );
@@ -131,9 +131,9 @@ router.post("/group_photos/:groupId/create_album", async (req, res) => {
     if (!restricted_album) {
       await conn.execute(
         `
-                INSERT INTO photos_roles_linked_to_albums (album_id, role_id)
+                INSERT INTO groupphotos.roles_linked_to_albums (album_id, role_id)
                 SELECT ?, id
-                FROM photos_roles
+                FROM groupphotos.roles
                 WHERE group_id = ? AND name IS NULL
                 `,
         [albumId, groupId],
@@ -185,20 +185,20 @@ router.delete("/group_photos/:groupId/:albumId", async (req, res) => {
 
     // Fetch photo ids for filesystem cleanup
     const [photos] = await conn.execute(
-      `SELECT id FROM photos_photos WHERE album_id = ?`,
+      `SELECT id FROM groupphotos.photos WHERE album_id = ?`,
       [albumId],
     );
 
-    await conn.execute(`DELETE FROM photos_photos WHERE album_id = ?`, [
+    await conn.execute(`DELETE FROM groupphotos.photos WHERE album_id = ?`, [
       albumId,
     ]);
 
     await conn.execute(
-      `DELETE FROM photos_roles_linked_to_albums WHERE album_id = ?`,
+      `DELETE FROM groupphotos.roles_linked_to_albums WHERE album_id = ?`,
       [albumId],
     );
 
-    await conn.execute(`DELETE FROM photos_albums WHERE id = ?`, [albumId]);
+    await conn.execute(`DELETE FROM groupphotos.albums WHERE id = ?`, [albumId]);
 
     // Best-effort filesystem cleanup
     for (const p of photos) {

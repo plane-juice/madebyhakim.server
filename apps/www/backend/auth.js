@@ -14,14 +14,14 @@ async function createUniqueToken(userId, conn = pool) {
   while (exists) {
     token = crypto.randomBytes(32).toString("hex");
     const [rows] = await conn.execute(
-      "SELECT 1 FROM api_sessions WHERE token = ? LIMIT 1",
+      "SELECT 1 FROM sessions WHERE token = ? LIMIT 1",
       [token],
     );
     exists = rows.length > 0;
   }
 
   await conn.execute(
-    `INSERT INTO api_sessions (token, user_id, created_at, last_used)
+    `INSERT INTO sessions (token, user_id, created_at, last_used)
      VALUES (?, ?, UTC_TIMESTAMP(3), UTC_TIMESTAMP(3))`,
     [token, userId],
   );
@@ -38,7 +38,7 @@ async function getUserIdFromSession(cookie, res) {
        last_used < UTC_TIMESTAMP(3) - INTERVAL 14 DAY AS expired,
        created_at < UTC_TIMESTAMP(3) - INTERVAL 7 DAY AS needs_rotation,
        last_used < UTC_TIMESTAMP(3) - INTERVAL 1 DAY AS needs_touch
-     FROM api_sessions
+     FROM sessions
      WHERE token = ?
      LIMIT 1`,
     [cookie],
@@ -47,7 +47,7 @@ async function getUserIdFromSession(cookie, res) {
 
   const session = rows[0];
   if (session.expired) {
-    await pool.execute("DELETE FROM api_sessions WHERE token = ?", [cookie]);
+    await pool.execute("DELETE FROM sessions WHERE token = ?", [cookie]);
     return null;
   }
 
@@ -56,7 +56,7 @@ async function getUserIdFromSession(cookie, res) {
     let refreshedToken;
     try {
       await conn.beginTransaction();
-      await conn.execute("DELETE FROM api_sessions WHERE token = ?", [cookie]);
+      await conn.execute("DELETE FROM sessions WHERE token = ?", [cookie]);
       refreshedToken = await createUniqueToken(session.user_id, conn);
       await conn.commit();
     } catch (err) {
@@ -78,7 +78,7 @@ async function getUserIdFromSession(cookie, res) {
 
   if (session.needs_touch) {
     await pool.execute(
-      "UPDATE api_sessions SET last_used = UTC_TIMESTAMP(3) WHERE token = ?",
+      "UPDATE sessions SET last_used = UTC_TIMESTAMP(3) WHERE token = ?",
       [cookie],
     );
   }
@@ -90,7 +90,7 @@ async function getUser(userId) {
   if (userId == null) return null;
   const [rows] = await pool.execute(
     `SELECT id, handle, display_name, created_at
-     FROM api_users
+     FROM users
      WHERE id = ?
      LIMIT 1`,
     [userId],
@@ -109,7 +109,7 @@ async function getUserFromSession(cookie, res) {
 
 async function checkAccountPassword(userId, password) {
   const [rows] = await pool.execute(
-    "SELECT password_hash FROM api_users WHERE id = ? LIMIT 1",
+    "SELECT password_hash FROM users WHERE id = ? LIMIT 1",
     [userId],
   );
   if (rows.length === 0) return false;

@@ -1,4 +1,4 @@
-const pool = require("../../../../services/sql").groupphotos;
+const pool = require("../../../../services/sql");
 
 /**
  * Checks whether a user has a specific album permission
@@ -12,16 +12,16 @@ async function hasPermission(userId, permission, albumId = null, groupId = null)
   if (albumId) {
     query = `
       SELECT 1
-      FROM photos_albums a
-      JOIN photos_groups g
+      FROM groupphotos.albums a
+      JOIN groupphotos.\`groups\` g
         ON g.id = a.group_id
-      LEFT JOIN photos_users_linked_to_roles ulr
+      LEFT JOIN groupphotos.users_linked_to_roles ulr
         ON ulr.user_id = ?
         AND ulr.group_id = g.id
-      LEFT JOIN photos_roles r
+      LEFT JOIN groupphotos.roles r
         ON r.id = ulr.role_id
         AND r.group_id = g.id
-      LEFT JOIN photos_roles_linked_to_albums rla
+      LEFT JOIN groupphotos.roles_linked_to_albums rla
         ON rla.role_id = r.id
         AND rla.album_id = a.id
       WHERE a.id = ?
@@ -42,11 +42,11 @@ async function hasPermission(userId, permission, albumId = null, groupId = null)
   } else {
     query = `
       SELECT 1
-      FROM photos_groups g
-      LEFT JOIN photos_users_linked_to_roles ulr
+      FROM groupphotos.\`groups\` g
+      LEFT JOIN groupphotos.users_linked_to_roles ulr
         ON ulr.user_id = ?
         AND ulr.group_id = g.id
-      LEFT JOIN photos_roles r
+      LEFT JOIN groupphotos.roles r
         ON r.id = ulr.role_id
         AND r.group_id = g.id
       WHERE g.id = ?
@@ -67,12 +67,12 @@ async function canViewAlbum(userId, albumId, groupId = null){
     const [[row]] = await pool.execute(
         `
         SELECT 1
-    FROM photos_albums a
-    JOIN photos_groups g
+    FROM groupphotos.albums a
+    JOIN groupphotos.\`groups\` g
       ON g.id = a.group_id
-    LEFT JOIN photos_roles_linked_to_albums rla
+    LEFT JOIN groupphotos.roles_linked_to_albums rla
       ON rla.album_id = a.id
-    LEFT JOIN photos_users_linked_to_roles ulr
+    LEFT JOIN groupphotos.users_linked_to_roles ulr
       ON ulr.role_id = rla.role_id
       AND ulr.user_id = ?
       AND ulr.group_id = g.id

@@ -13,7 +13,7 @@ const {
   getUserFromSession,
   checkAccountPassword,
 } = require("../www/backend/auth.js");
-const pool = require("../../services/sql/index.js").booklog;
+const pool = require("../../services/sql/index.js");
 
 const {
   readFileBuffer,
@@ -52,20 +52,20 @@ async function getLibraryIdFromCookie(req) {
   const now = Date.now();
 
   const [[session]] = await pool.execute(
-    "SELECT * FROM booklog_library_sessions WHERE token = ?",
+    "SELECT * FROM booklog.library_sessions WHERE token = ?",
     [token],
   );
   if (!session) return null;
 
   if (now - session.last_seen > TOKEN_MAX_AGE || session.ip !== req.ip) {
-    await pool.execute("DELETE FROM booklog_library_sessions WHERE token = ?", [
+    await pool.execute("DELETE FROM booklog.library_sessions WHERE token = ?", [
       token,
     ]);
     return null;
   }
 
   await pool.execute(
-    "UPDATE booklog_library_sessions SET last_seen = ? WHERE token = ?",
+    "UPDATE booklog.library_sessions SET last_seen = ? WHERE token = ?",
     [now, token],
   );
 
@@ -90,7 +90,7 @@ module.exports = (app) => {
     const { LibName, libPassword } = req.body;
 
     const [[library]] = await pool.execute(
-      "SELECT * FROM booklog_libraries WHERE name = ?",
+      "SELECT * FROM booklog.libraries WHERE name = ?",
       [LibName],
     );
 
@@ -100,12 +100,12 @@ module.exports = (app) => {
       return res.status(401).json({ error: "Invalid password" });
 
     await pool.execute(
-      "DELETE FROM booklog_library_sessions WHERE last_seen < ?",
+      "DELETE FROM booklog.library_sessions WHERE last_seen < ?",
       [Date.now() - TOKEN_MAX_AGE],
     );
 
     const [[existing]] = await pool.execute(
-      "SELECT * FROM booklog_library_sessions WHERE library_id = ?",
+      "SELECT * FROM booklog.library_sessions WHERE library_id = ?",
       [library.id],
     );
 
@@ -114,14 +114,14 @@ module.exports = (app) => {
 
     if (existing)
       await pool.execute(
-        "DELETE FROM booklog_library_sessions WHERE token = ?",
+        "DELETE FROM booklog.library_sessions WHERE token = ?",
         [existing.token],
       );
 
     const token = crypto.randomBytes(32).toString("hex");
 
     await pool.execute(
-      "INSERT INTO booklog_library_sessions VALUES (?, ?, ?, ?)",
+      "INSERT INTO booklog.library_sessions VALUES (?, ?, ?, ?)",
       [token, library.id, req.ip, Date.now()],
     );
 
@@ -180,7 +180,7 @@ module.exports = (app) => {
 
       // Load library
       const [[library]] = await conn.execute(
-        "SELECT *, CAST(permissions_without_password AS CHAR) AS permissions_without_password_str FROM booklog_libraries WHERE id = ?",
+        "SELECT *, CAST(permissions_without_password AS CHAR) AS permissions_without_password_str FROM booklog.libraries WHERE id = ?",
         [libraryId],
       );
 
@@ -202,7 +202,7 @@ module.exports = (app) => {
       // Check existence
       const [[exists]] = await conn.execute(
         `SELECT 1
-         FROM booklog_books
+         FROM booklog.books
          WHERE library_id = ? AND book_id_in_library = ?`,
         [libraryId, bookId],
       );
@@ -239,7 +239,7 @@ module.exports = (app) => {
       await conn.beginTransaction();
 
       await conn.execute(
-        `INSERT INTO booklog_books (
+        `INSERT INTO booklog.books (
           library_id,
           title,
           genres,
@@ -283,7 +283,7 @@ module.exports = (app) => {
     const bookId = normalizeId(id);
 
     const [[library]] = await pool.execute(
-      "SELECT *, CAST(permissions_without_password AS CHAR) AS permissions_without_password_str FROM booklog_libraries WHERE id = ?",
+      "SELECT *, CAST(permissions_without_password AS CHAR) AS permissions_without_password_str FROM booklog.libraries WHERE id = ?",
       [libraryId],
     );
 
@@ -294,7 +294,7 @@ module.exports = (app) => {
       return res.status(401).json({ error: "Incorrect password" });
     removeDir(`${library.name}/${bookId}`);
     await pool.execute(
-      "DELETE FROM booklog_books WHERE library_id=? AND book_id_in_library=?",
+      "DELETE FROM booklog.books WHERE library_id=? AND book_id_in_library=?",
       [libraryId, bookId],
     );
     return res.json({ success: true });
@@ -363,7 +363,7 @@ module.exports = (app) => {
       }
 
       const [[library]] = await pool.execute(
-        "SELECT *, CAST(permissions_without_password AS CHAR) AS permissions_without_password_str FROM booklog_libraries WHERE id = ?",
+        "SELECT *, CAST(permissions_without_password AS CHAR) AS permissions_without_password_str FROM booklog.libraries WHERE id = ?",
         [libraryId],
       );
 
@@ -379,21 +379,21 @@ module.exports = (app) => {
         await conn.beginTransaction();
 
         const [[book]] = await conn.execute(
-          "SELECT * FROM booklog_books WHERE book_id_in_library = ? AND library_id = ? FOR UPDATE",
+          "SELECT * FROM booklog.books WHERE book_id_in_library = ? AND library_id = ? FOR UPDATE",
           [bookId, libraryId],
         );
 
         if (!book || !book.available) throw new Error("Book unavailable");
 
         await conn.execute(
-          "UPDATE booklog_books SET available = 0 WHERE book_id_in_library = ? AND library_id = ?",
+          "UPDATE booklog.books SET available = 0 WHERE book_id_in_library = ? AND library_id = ?",
           [bookId, libraryId],
         );
 
         const start = Date.now();
 
         await conn.execute(
-          "INSERT INTO booklog_borrow_history (book_id_in_library, library_id, start) VALUES (?, ?, ?)",
+          "INSERT INTO booklog.borrow_history (book_id_in_library, library_id, start) VALUES (?, ?, ?)",
           [bookId, libraryId, start],
         );
 
@@ -426,7 +426,7 @@ module.exports = (app) => {
     const bookId = normalizeId(id);
 
     const [[library]] = await pool.execute(
-      "SELECT *, CAST(permissions_without_password AS CHAR) AS permissions_without_password_str FROM booklog_libraries WHERE id = ?",
+      "SELECT *, CAST(permissions_without_password AS CHAR) AS permissions_without_password_str FROM booklog.libraries WHERE id = ?",
       [libraryId],
     );
 
@@ -451,7 +451,7 @@ module.exports = (app) => {
 
       const [[activeBorrow]] = await conn.execute(
         `SELECT id
-         FROM booklog_borrow_history
+         FROM booklog.borrow_history
          WHERE book_id_in_library = ? AND library_id = ? AND end IS NULL
          ORDER BY start DESC
          LIMIT 1
@@ -465,14 +465,14 @@ module.exports = (app) => {
       }
 
       await conn.execute(
-        `UPDATE booklog_borrow_history
+        `UPDATE booklog.borrow_history
          SET end = ?, rating = ?, review_text = ?
          WHERE id = ?`,
         [now, rating, reviewText, activeBorrow.id],
       );
 
       await conn.execute(
-        "UPDATE booklog_books SET available = 1 WHERE book_id_in_library = ? AND library_id = ?",
+        "UPDATE booklog.books SET available = 1 WHERE book_id_in_library = ? AND library_id = ?",
         [bookId, libraryId],
       );
 
@@ -496,7 +496,7 @@ module.exports = (app) => {
 
     const { password, perms = {} } = req.body;
     const [[library]] = await pool.execute(
-      `SELECT permissions_without_password,password_hash FROM booklog_libraries WHERE id = ?`,
+      `SELECT permissions_without_password,password_hash FROM booklog.libraries WHERE id = ?`,
       [libraryId],
     );
     if (!library) return res.status(404).json({ error: "Library not found" });
@@ -521,7 +521,7 @@ module.exports = (app) => {
     const newPermissions = [...permissions].join(",");
 
     await pool.execute(
-      `UPDATE booklog_libraries SET permissions_without_password = ? WHERE id = ?`,
+      `UPDATE booklog.libraries SET permissions_without_password = ? WHERE id = ?`,
       [newPermissions, libraryId],
     );
 
@@ -534,7 +534,7 @@ module.exports = (app) => {
 
     const { password, description } = req.body;
     const [[library]] = await pool.execute(
-      "SELECT owner_id, password_hash FROM booklog_libraries WHERE id = ?",
+      "SELECT owner_id, password_hash FROM booklog.libraries WHERE id = ?",
       [libraryId],
     );
     if (!library) return res.status(404).json({ error: "Library not found" });
@@ -550,7 +550,7 @@ module.exports = (app) => {
     }
 
     await pool.execute(
-      "UPDATE booklog_libraries SET description = ? WHERE id = ?",
+      "UPDATE booklog.libraries SET description = ? WHERE id = ?",
       [typeof description === "string" ? description.slice(0, 10000) : "", libraryId],
     );
 
@@ -570,7 +570,7 @@ module.exports = (app) => {
     }
 
     const [result] = await pool.execute(
-      `UPDATE booklog_borrow_history
+      `UPDATE booklog.borrow_history
        SET rating = ?
        WHERE book_id_in_library = ? AND library_id = ? AND end IS NOT NULL
        ORDER BY end DESC
@@ -598,7 +598,7 @@ module.exports = (app) => {
         return res.status(401).json({ error: "Not authenticated" });
       }
       const [[library]] = await pool.execute(
-        `SELECT permissions_without_password, password_hash,name FROM booklog_libraries WHERE id = ?`,
+        `SELECT permissions_without_password, password_hash,name FROM booklog.libraries WHERE id = ?`,
         [libraryId],
       );
       const {
@@ -622,7 +622,7 @@ module.exports = (app) => {
     SELECT 
       b.*,
       b.book_id_in_library AS id
-    FROM booklog_books b
+    FROM booklog.books b
     WHERE b.library_id = ?
       AND b.book_id_in_library = ?
     LIMIT 1
@@ -691,7 +691,7 @@ module.exports = (app) => {
       }
 
       await pool.execute(
-        `UPDATE booklog_books SET title=?,genres=?,authors=?,description=?,hasEbook=? WHERE library_id = ?
+        `UPDATE booklog.books SET title=?,genres=?,authors=?,description=?,hasEbook=? WHERE library_id = ?
       AND book_id_in_library = ? `,
         [
           title ?? book.title,
@@ -748,7 +748,7 @@ module.exports = (app) => {
       // 1️⃣ Get library ID once
       const [[library]] = await pool.execute(
         `SELECT id, name, description, created_at
-         FROM booklog_libraries
+         FROM booklog.libraries
          WHERE name = ?
          LIMIT 1`,
         [libraryName],
@@ -763,7 +763,7 @@ module.exports = (app) => {
       // 2️⃣ All books (always returned)
       const [books] = await pool.execute(
         `SELECT book_id_in_library AS id,authors,available,genres,title
-       FROM booklog_books
+       FROM booklog.books
        WHERE library_id = ?`,
         [libraryId],
       );
@@ -773,8 +773,8 @@ module.exports = (app) => {
         `SELECT
          b.book_id_in_library AS id,
          COUNT(bh.id) AS popularity
-       FROM booklog_books b
-       JOIN booklog_borrow_history bh
+       FROM booklog.books b
+       JOIN booklog.borrow_history bh
          ON bh.book_id_in_library = b.book_id_in_library
         AND bh.library_id = b.library_id
        WHERE b.library_id = ?
@@ -790,8 +790,8 @@ module.exports = (app) => {
         `SELECT
            b.book_id_in_library AS id,
            AVG(bh.rating) AS rating
-         FROM booklog_books b
-         JOIN booklog_borrow_history bh
+         FROM booklog.books b
+         JOIN booklog.borrow_history bh
            ON bh.book_id_in_library = b.book_id_in_library
           AND bh.library_id = b.library_id
          WHERE b.library_id = ?
@@ -827,7 +827,7 @@ module.exports = (app) => {
     }
 
     const [[{ id: libraryId }]] = await pool.execute(
-      `SELECT id FROM booklog_libraries WHERE name = ?`,
+      `SELECT id FROM booklog.libraries WHERE name = ?`,
       [libraryName],
     );
 
@@ -840,7 +840,7 @@ module.exports = (app) => {
     SELECT 
       available, hasEbook,
        created_at, description
-    FROM booklog_books 
+    FROM booklog.books 
     WHERE library_id = ?
       AND book_id_in_library = ?
     LIMIT 1
@@ -858,7 +858,7 @@ module.exports = (app) => {
       COUNT(*) AS popularity,
       AVG(rating) AS rating,
       AVG(end - start) AS avgBorrowDuriation
-    FROM booklog_borrow_history
+    FROM booklog.borrow_history
     WHERE book_id_in_library = ?
       AND library_id = ?
     `,
@@ -868,7 +868,7 @@ module.exports = (app) => {
     const [history] = await pool.execute(
       `
     SELECT start, end, rating, review_text
-    FROM booklog_borrow_history
+    FROM booklog.borrow_history
     WHERE book_id_in_library = ?
       AND library_id = ?
     `,
@@ -888,7 +888,7 @@ module.exports = (app) => {
     const data = await getUserFromSession(req.cookies.session, res);
 
     const [ownedLibraries] = await pool.execute(
-      `SELECT id FROM booklog_libraries WHERE owner_id = ?`,
+      `SELECT id FROM booklog.libraries WHERE owner_id = ?`,
       [data.id],
     );
 
@@ -915,7 +915,7 @@ module.exports = (app) => {
 
     // Check ownership limit
     const [ownedLibraries] = await pool.execute(
-      `SELECT id FROM booklog_libraries WHERE owner_id = ?`,
+      `SELECT id FROM booklog.libraries WHERE owner_id = ?`,
       [data.id],
     );
 
@@ -928,7 +928,7 @@ module.exports = (app) => {
     const passwordHash = await bcrypt.hash(req.body.password, 10);
 
     await pool.execute(
-      `INSERT INTO booklog_libraries (owner_id, name, password_hash,created_at)
+      `INSERT INTO booklog.libraries (owner_id, name, password_hash,created_at)
        VALUES (?, ?, ?,FLOOR(UNIX_TIMESTAMP(UTC_TIMESTAMP(3)) * 1000))`,
       [data.id, req.body.name, passwordHash],
     );
@@ -945,7 +945,7 @@ module.exports = (app) => {
       }
 
       const [[library]] = await pool.execute(
-        `SELECT id, password_hash FROM booklog_libraries
+        `SELECT id, password_hash FROM booklog.libraries
        WHERE owner_id = ? AND name = ?`,
         [data.id, name],
       );
@@ -968,7 +968,7 @@ module.exports = (app) => {
         return res.status(400).json({ error: "Invalid library path" });
       }
 
-      await pool.execute(`DELETE FROM booklog_libraries WHERE id = ?`, [
+      await pool.execute(`DELETE FROM booklog.libraries WHERE id = ?`, [
         library.id,
       ]);
 
