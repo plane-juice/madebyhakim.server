@@ -9,7 +9,9 @@ const appsDirectory = path.resolve(testDirectory, "../apps");
 const appHosts = fs
   .readdirSync(appsDirectory, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
-  .filter((entry) => fs.existsSync(path.join(appsDirectory, entry.name, "server.js")))
+  .filter((entry) =>
+    fs.existsSync(path.join(appsDirectory, entry.name, "server.js")),
+  )
   .map((entry) => `${entry.name}.example.test`);
 
 let router;
@@ -54,7 +56,9 @@ describe("Host router", () => {
       .set("Host", "campmarcus.example.test");
 
     expect(response.status).toBe(200);
-    expect(response.text).toContain("<title>Open Field Morse Telegraph</title>");
+    expect(response.text).toContain(
+      "<title>Open Field Morse Telegraph</title>",
+    );
   });
 
   it("redirects the Semaphore trainer path to its existing page", async () => {
@@ -78,9 +82,9 @@ describe("Host router", () => {
     expect(unknownPath.status).toBe(404);
     expect(unknownHost.text).toContain("Page not found");
     expect(unknownPath.text).toContain("Page not found");
-    expect(unknownPath.text).toContain("/404-assets/MorseIcon.png");
-    expect(unknownPath.text).toContain("/404-assets/BooklogIcon.png");
-    expect(unknownPath.text).toContain("/404-assets/SemaphoreIcon.png");
+    expect(unknownPath.text).toContain("/404-assets/Morse.png");
+    expect(unknownPath.text).toContain("/404-assets/Booklog.png");
+    expect(unknownPath.text).toContain("/404-assets/Semaphore.png");
     expect(unknownPath.text).toContain("/404-assets/favicon.png");
     expect(unknownPath.text).toContain('data-site-root-link=""');
   });
