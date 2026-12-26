@@ -40,14 +40,22 @@ async function uploadOne(rawFile) {
   el.appendChild(name);
   trackersEl.appendChild(el);
 
-  await uploadFile(currentGroup.id, currentAlbum.id, file, (progress) => {
-    status.textContent = progress + "%";
-    if (progress === 100) {
-      status.textContent = file.type.startsWith("video/")
-        ? "Processing… (compressing video)"
-        : "Processing…";
-    }
-  });
+  try {
+    await uploadFile(currentGroup.id, currentAlbum.id, file, (progress) => {
+      status.textContent = progress + "%";
+      if (progress === 100) {
+        status.textContent = file.type.startsWith("video/")
+          ? "Processing… (compressing video)"
+          : "Processing…";
+      }
+    });
+  } catch (error) {
+    console.error("Photo upload failed:", error);
+    status.textContent = `Upload failed: ${
+      error instanceof Error ? error.message : String(error)
+    }`;
+    return;
+  }
 
   el.remove();
   await showThumbnails(currentAlbum, currentGroup);

@@ -1,11 +1,59 @@
 const BASE = "/group_photos";
+const MAX_UPLOAD_FILE_SIZE = 15 * 1024 * 1024;
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
 const api = {
   get:  (url)       => fetch(url, { credentials: "include", headers: { "Content-Type": "application/json" } }).then(r => r.json()),
   post: (url, body) => fetch(url, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(r => r.json()),
-  form: (url, form) => fetch(url, { method: "POST", credentials: "include", body: form }).then(r => r.json()),
+  form: async (url, form) => {
+    const response = await fetch(url, {
+      method: "POST",
+      credentials: "include",
+      body: form,
+    });
+    if (!response.ok) {
+      throw new Error(
+        `File upload failed (HTTP ${response.status} ${response.statusText})`,
+      );
+    }
+    return response.json();
+  },
 };
+
+async function preparePicture(file) {
+  if (file.size <= MAX_UPLOAD_FILE_SIZE) return file;
+
+  const bitmap = await createImageBitmap(file);
+  try {
+    for (const dimension of [512, 384, 256]) {
+      const scale = Math.min(
+        dimension / bitmap.width,
+        dimension / bitmap.height,
+        1,
+      );
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+
+      for (const quality of [0.8, 0.65, 0.5]) {
+        const blob = await new Promise((resolve) => {
+          canvas.toBlob(resolve, "image/jpeg", quality);
+        });
+        if (blob && blob.size <= MAX_UPLOAD_FILE_SIZE) {
+          return new File([blob], file.name, {
+            type: "image/jpeg",
+            lastModified: file.lastModified,
+          });
+        }
+      }
+    }
+  } finally {
+    bitmap.close();
+  }
+
+  throw new Error("The selected picture could not be compressed for upload.");
+}
 
 // ─── groups ───────────────────────────────────────────────────────────────────
 
@@ -27,8 +75,8 @@ async function renameGroup(groupId, name) {
 // POST multipart picture file → { picture }   (URL to new picture)
 async function setGroupPicture(groupId, file) {
   const form = new FormData();
-  form.append("picture", file);
-  return api.form(`${BASE}/${groupId}/picture`, form);
+  form.append("pfp", await preparePicture(file));
+  return api.form(`${BASE}/${groupId}/pfp`, form);
 }
 
 // POST → deletes group + all albums/photos
@@ -56,8 +104,8 @@ async function renameAlbum(groupId, albumId, name) {
 // POST multipart picture file → { cover }   (URL to new cover image)
 async function setAlbumCover(groupId, albumId, file) {
   const form = new FormData();
-  form.append("picture", file);
-  return api.form(`${BASE}/${groupId}/${albumId}/cover`, form);
+  form.append("pfp", await preparePicture(file));
+  return api.form(`${BASE}/${groupId}/${albumId}/pfp`, form);
 }
 
 // POST { visibility: "public"|"private" }
@@ -135,11 +183,11 @@ async function movePhoto(groupId, fromAlbumId, toAlbumId, photoId) {
 
 // ─── upload (chunked) ─────────────────────────────────────────────────────────
 
-// Splits file into 15MB chunks, uploads up to 8 in parallel, then merges.
+// Leaves room for multipart overhead under a 20 MiB Nginx body limit.
 // progressCallback(0–100) fires as chunks complete.
 // Returns merge response (server assembles the final file).
 async function uploadFile(groupId, albumId, file, progressCallback = () => {}) {
-   const CHUNK_SIZE = 15 * 1024 * 1024;
+  const CHUNK_SIZE = MAX_UPLOAD_FILE_SIZE;
   const MAX_PARALLEL = 8;
   const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
   let uploaded = 0;
@@ -155,14 +203,34 @@ async function uploadFile(groupId, albumId, file, progressCallback = () => {}) {
       form.append("total",    totalChunks);
       form.append("filename", file.name);
       form.append("size",     file.size);
-      await fetch(`${BASE}/${groupId}/${albumId}/chunk`, { method: "POST", body: form, credentials: "include" });
+      const response = await fetch(`${BASE}/${groupId}/${albumId}/chunk`, {
+        method: "POST",
+        body: form,
+        credentials: "include",
+      });
+      if (!response.ok) {
+        throw new Error(
+          `Photo chunk upload failed (HTTP ${response.status} ${response.statusText})`,
+        );
+      }
       progressCallback(Math.floor((++uploaded / totalChunks) * 100));
     }
   }
 
   await Promise.all(Array.from({ length: MAX_PARALLEL }, () => worker()));
   // After all chunks arrive, server assembles and returns the new photo object
-  return api.post(`${BASE}/${groupId}/${albumId}/merge`, { filename: file.name, totalChunks });
+  const response = await fetch(`${BASE}/${groupId}/${albumId}/merge`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ filename: file.name, totalChunks }),
+  });
+  if (!response.ok) {
+    throw new Error(
+      `Photo merge failed (HTTP ${response.status} ${response.statusText})`,
+    );
+  }
+  return response.json();
 
 }
 

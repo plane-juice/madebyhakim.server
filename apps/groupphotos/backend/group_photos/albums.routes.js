@@ -8,7 +8,11 @@ const express = requireFromRouter("express");
 const router = express.Router();
 const multer = requireFromRouter("multer");
 const { savePfp } = require("./pfp.service.js");
-const upload = multer({ storage: multer.memoryStorage() });
+const MAX_PROFILE_PICTURE_SIZE = 15 * 1024 * 1024;
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: MAX_PROFILE_PICTURE_SIZE },
+});
 const pool = require("../../../../services/sql");
 const { getUserFromSession: getUser } = require("../../../www/backend/auth.js");
 const { canViewAlbum, hasPermission } = require("./permissions.js");

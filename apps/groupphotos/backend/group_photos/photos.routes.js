@@ -383,7 +383,7 @@ const photoStorage = multer.diskStorage({
 
 const photosUpload = multer({
   storage: photoStorage,
-  limits: { fileSize: 400 * 1024 * 1024 },
+  limits: { fileSize: 15 * 1024 * 1024 },
 });
 
 router.post(
