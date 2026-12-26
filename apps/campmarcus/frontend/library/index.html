@@ -6,11 +6,10 @@
     <meta name="theme-color" content="#73c2e6" />
     <meta
       name="description"
-      content="Camp Marcus brings scout signal trainers and references together in one place."
+      content="Browse scout guides, references, and resources at Camp Marcus."
     />
+    <title>Scout Library | Camp Marcus</title>
     <link rel="icon" type="image/x-icon" href="../marcus.png" />
-    <title>Camp Marcus | madebyhakim</title>
-    <!-- Pixel Art Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -44,24 +43,6 @@
         background: #427131;
       }
 
-      .grass-region {
-        flex: 1 0 auto;
-        position: relative;
-        isolation: isolate;
-        background: #427131;
-      }
-
-      .grass-ground {
-        position: absolute;
-        z-index: -1;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        image-rendering: pixelated;
-        pointer-events: none;
-      }
-
-      /* Taller Sky Header Container */
       .sky-header-container {
         position: relative;
         min-height: 420px;
@@ -177,39 +158,12 @@
         box-shadow: 1px 1px 0 var(--border-dark);
       }
 
-      /* Hero section placed directly in the sky header without a card background */
       .hero {
         position: relative;
         z-index: 1;
         width: min(960px, 90%);
-        margin: auto auto 200px auto;
-        padding: 20px clamp(120px, 16vw, 192px) 20px 0;
-        background: none;
-        border: none;
-        box-shadow: none;
-      }
-
-      .campfire {
-        position: absolute;
-        z-index: 2;
-        left: 50%;
-        right: auto;
-        bottom: -144px;
-        width: clamp(96px, 13vw, 160px);
-        height: auto;
-        transform: translateX(-50%);
-        image-rendering: pixelated;
-      }
-
-      .signal-stand {
-        position: absolute;
-        z-index: 3;
-        right: clamp(16px, 7vw, 96px);
-        bottom: -240px;
-        width: clamp(360px, 36vw, 500px);
-        height: auto;
-        image-rendering: pixelated;
-        pointer-events: none;
+        margin: auto;
+        padding: 28px 0 72px;
       }
 
       .eyebrow {
@@ -238,32 +192,128 @@
         text-shadow: 2px 2px 0 var(--border-dark);
       }
 
+      .grass-region {
+        flex: 1 0 auto;
+        position: relative;
+        isolation: isolate;
+        background: #427131;
+      }
+
+      .grass-ground {
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        image-rendering: pixelated;
+        pointer-events: none;
+      }
+
       main {
         width: min(960px, 90%);
         margin: 0 auto;
-        padding: 336px 0 64px;
+        padding: 64px 0;
+      }
+
+      .toolbar {
+        display: flex;
+        gap: 16px;
+        align-items: stretch;
+        flex-wrap: wrap;
+        padding: 18px;
+        margin-bottom: 28px;
+        border: 4px solid var(--border-dark);
+        background: var(--card-bg);
+        box-shadow: 6px 6px 0 var(--border-dark);
+      }
+
+      .search {
+        flex: 1 1 280px;
+        position: relative;
+      }
+
+      .search input,
+      select {
+        width: 100%;
+        min-height: 44px;
+        padding: 12px;
+        border: 3px solid var(--border-dark);
+        border-radius: 0;
+        background: #ffffff;
+        color: var(--ink);
+        font: inherit;
+        font-size: 10px;
+        outline: none;
+      }
+
+      .search input {
+        padding-left: 40px;
+      }
+
+      .search input:focus,
+      select:focus-visible {
+        background: #fffbe7;
+        outline: 3px solid var(--accent-yellow);
+        outline-offset: 2px;
+      }
+
+      .search span {
+        position: absolute;
+        left: 14px;
+        top: 12px;
+        color: var(--green-bright);
+        font-size: 14px;
+      }
+
+      select {
+        flex: 0 1 220px;
+        cursor: pointer;
+      }
+
+      .count {
+        display: flex;
+        align-items: center;
+        color: #4a5942;
+        font-size: 9px;
+        line-height: 1.5;
+        white-space: nowrap;
       }
 
       .section-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
         margin: 0 0 24px;
-        font-size: 13.6px;
-        color: #ffffff;
-        text-shadow: 3px 3px 0 var(--border-dark);
-        background: var(--border-dark);
-        display: inline-block;
-        padding: 8px 14px;
-        border: 2px solid #ffffff;
       }
 
-      .tools {
+      h2 {
+        margin: 0;
+        padding: 8px 14px;
+        border: 2px solid #ffffff;
+        background: var(--border-dark);
+        color: #ffffff;
+        font-size: 13.6px;
+        line-height: 1.4;
+        text-shadow: 3px 3px 0 #000000;
+      }
+
+      .section-heading small {
+        color: #ffffff;
+        font-size: 8px;
+        line-height: 1.5;
+        text-shadow: 2px 2px 0 var(--border-dark);
+      }
+
+      .grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
         gap: 20px;
       }
 
-      .tool {
+      .doc {
         display: flex;
-        min-height: 240px;
+        min-height: 250px;
         flex-direction: column;
         padding: 20px;
         border: 4px solid var(--border-dark);
@@ -276,33 +326,52 @@
           box-shadow 0.1s;
       }
 
-      .tool:hover,
-      .tool:focus-visible {
+      .doc[hidden] {
+        display: none;
+      }
+
+      .doc:hover,
+      .doc:focus-visible {
         background: #ffffff;
         transform: translate(-4px, -4px);
         box-shadow: 10px 10px 0 var(--border-dark);
         outline: none;
       }
 
-      .tool:active {
+      .doc:active {
         transform: translate(2px, 2px);
         box-shadow: 4px 4px 0 var(--border-dark);
       }
 
-      .tool-label {
-        color: var(--green-bright);
+      .doc-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .file-icon,
+      .tag {
         font-size: 8.8px;
         line-height: 1.3;
         text-transform: uppercase;
       }
 
-      .tool h3 {
-        margin: 20px 0 12px;
+      .file-icon {
+        color: var(--green-bright);
+      }
+
+      .tag {
+        color: #4a5942;
+      }
+
+      .doc h3 {
+        margin: 24px 0 12px;
         font-size: 13.6px;
         line-height: 1.4;
       }
 
-      .tool p {
+      .doc p {
         margin: 0;
         color: #4a5942;
         font-size: 10.4px;
@@ -316,6 +385,17 @@
         font-size: 10.4px;
       }
 
+      .empty {
+        display: none;
+        padding: 30px;
+        text-align: center;
+        color: var(--ink);
+        font-size: 10px;
+        line-height: 1.6;
+        border: 4px dashed var(--border-dark);
+        background: var(--card-bg);
+      }
+
       footer {
         text-align: center;
         color: #ffffff;
@@ -326,14 +406,14 @@
 
       @media (max-width: 600px) {
         .sky-header-container {
-          min-height: 480px;
+          min-height: 380px;
         }
 
         header {
           align-items: flex-start;
           flex-direction: column;
-          gap: 8px;
-          padding: 8px 5%;
+          gap: 12px;
+          padding: 12px 5%;
         }
 
         nav {
@@ -347,8 +427,7 @@
         }
 
         .hero {
-          margin: 0 auto 216px;
-          padding: 12px 0;
+          padding: 28px 0 48px;
         }
 
         h1 {
@@ -359,105 +438,176 @@
           line-height: 1.55;
         }
 
-        .campfire {
-          left: 50%;
-          right: auto;
-          width: clamp(88px, 24vw, 120px);
-          transform: translateX(-50%);
-        }
-
-        .signal-stand {
-          right: 16px;
-        }
-      }
-
-      @media (max-width: 900px) {
         main {
-          padding-top: 264px;
+          padding: 48px 0;
         }
 
-        .campfire {
-          bottom: -260px;
+        .toolbar {
+          gap: 12px;
         }
 
-        .signal-stand {
-          bottom: -144px;
+        select,
+        .count {
+          flex-basis: 100%;
         }
-      }
 
-      @media (max-width: 340px) {
-        .signal-stand {
-          right: -13px;
+        .section-heading {
+          align-items: flex-start;
+          flex-direction: column;
         }
       }
     </style>
   </head>
   <body>
-    <!-- Combined Sky Container (Header + Hero Text) -->
     <div class="sky-header-container">
       <span class="pixel-cloud" aria-hidden="true"></span>
       <span class="pixel-cloud pixel-cloud--far" aria-hidden="true"></span>
       <header>
-        <a class="brand" href="./">Camp Marcus</a>
+        <a class="brand" href="../">Camp Marcus</a>
         <nav aria-label="Main navigation">
-          <a href="./morse">Morse</a>
-          <a href="./semaphore">Semaphore</a>
-          <a href="./library">Scout Library</a>
+          <a href="../morse">Morse</a>
+          <a href="../semaphore">Semaphore</a>
+          <a href="./" aria-current="page">Scout Library</a>
         </nav>
       </header>
 
       <section class="hero">
-        <span class="eyebrow">A scout's place to learn</span>
-        <h1>Welcome to Camp Marcus.</h1>
+        <span class="eyebrow">Scout resources</span>
+        <h1>Scout Library</h1>
         <p class="intro">
-          Practice your signals, pick up a new skill, or find a guide. Your
-          scouting tools and references, all in one place.
+          A handy place for scout guides, references, and resources. Find what
+          you need and get back to the adventure.
         </p>
       </section>
-      <canvas class="campfire" aria-hidden="true"></canvas>
-      <canvas
-        class="signal-stand"
-        width="264"
-        height="190"
-        aria-hidden="true"
-      ></canvas>
     </div>
 
     <div class="grass-region">
       <canvas class="grass-ground" aria-hidden="true"></canvas>
       <main>
-        <section aria-labelledby="tools-heading">
-          <h2 class="section-heading" id="tools-heading">Explore the camp</h2>
-          <div class="tools">
-            <a class="tool" href="./morse">
-              <span class="tool-label">Learn &amp; practice</span>
-              <h3>Morse Code Trainer</h3>
-              <p>Practice sending and reading messages in Morse code.</p>
-              <span class="open">Open trainer &gt;</span>
-            </a>
-            <a class="tool" href="./semaphore">
-              <span class="tool-label">Learn &amp; practice</span>
-              <h3>Semaphore Trainer</h3>
-              <p>Learn to send and read messages with semaphore flags.</p>
-              <span class="open">Open trainer &gt;</span>
-            </a>
-            <a class="tool" href="./library">
-              <span class="tool-label">Browse &amp; read</span>
-              <h3>Scout Library</h3>
-              <p>Find scout guides, references, and helpful documents.</p>
-              <span class="open">Browse library &gt;</span>
-            </a>
-          </div>
+        <div class="toolbar">
+          <label class="search">
+            <span aria-hidden="true">⌕</span>
+            <input
+              id="search"
+              type="search"
+              placeholder="Search documents..."
+              aria-label="Search documents"
+            />
+          </label>
+          <select id="category" aria-label="Filter by category">
+            <option value="all">All categories</option>
+            <option value="pramuka">Pramuka</option>
+            <option value="school">School</option>
+            <option value="reference">References</option>
+          </select>
+          <span class="count" id="count">0 documents</span>
+        </div>
+
+        <div class="section-heading">
+          <h2>Browse the collection</h2>
+          <small>Click a card to open</small>
+        </div>
+
+        <section class="grid" id="documents">
+          <a class="doc" href="Lengkap_Book.pdf" target="_blank" rel="noopener">
+            <div class="doc-top">
+              <span class="file-icon">PDF</span>
+              <span class="tag">Pramuka</span>
+            </div>
+            <h3>SKK Lengkap — Book</h3>
+            <p>
+              Full SKK reference, formatted with alternating margins for booklet
+              printing.
+            </p>
+            <span class="open">Open document &gt;</span>
+          </a>
+
+          <a
+            class="doc"
+            href="Lengkap_Document.pdf"
+            target="_blank"
+            rel="noopener"
+          >
+            <div class="doc-top">
+              <span class="file-icon">PDF</span>
+              <span class="tag">Pramuka</span>
+            </div>
+            <h3>SKK Lengkap — Document</h3>
+            <p>
+              Full SKK reference in a standard layout, with content centered on
+              the page.
+            </p>
+            <span class="open">Open document &gt;</span>
+          </a>
+
+          <a class="doc" href="Ringkas_Book.pdf" target="_blank" rel="noopener">
+            <div class="doc-top">
+              <span class="file-icon">PDF</span>
+              <span class="tag">Pramuka</span>
+            </div>
+            <h3>SKK Ringkas — Book</h3>
+            <p>
+              Condensed SKK reference, formatted with alternating margins for
+              booklet printing.
+            </p>
+            <span class="open">Open document &gt;</span>
+          </a>
+
+          <a
+            class="doc"
+            href="Ringkas_Document.pdf"
+            target="_blank"
+            rel="noopener"
+          >
+            <div class="doc-top">
+              <span class="file-icon">PDF</span>
+              <span class="tag">Pramuka</span>
+            </div>
+            <h3>SKK Ringkas — Document</h3>
+            <p>
+              Condensed SKK reference in a standard layout, with content
+              centered on the page.
+            </p>
+            <span class="open">Open document &gt;</span>
+          </a>
         </section>
+        <div class="empty" id="empty">No documents match your search.</div>
       </main>
 
       <footer>Camp Marcus · Made for scouts</footer>
     </div>
-    <script src="./js/config.js"></script>
-    <script src="./js/ground.js"></script>
-    <script src="./js/grass-scene.js"></script>
-    <script src="./js/fire.js"></script>
-    <script src="./js/fire-scene.js"></script>
-    <script src="./js/flagpoles.js"></script>
+
+    <script src="../js/config.js"></script>
+    <script src="../js/ground.js"></script>
+    <script src="../js/grass-scene.js"></script>
+    <script>
+      const search = document.getElementById("search");
+      const category = document.getElementById("category");
+      const cards = [...document.querySelectorAll(".doc")];
+      const count = document.getElementById("count");
+      const empty = document.getElementById("empty");
+
+      function filterDocuments() {
+        const query = search.value.trim().toLowerCase();
+        const selected = category.value;
+        let visible = 0;
+
+        cards.forEach((card) => {
+          const text = card.innerText.toLowerCase();
+          const tag = card.querySelector(".tag").innerText.toLowerCase();
+          const matches =
+            text.includes(query) && (selected === "all" || tag === selected);
+          card.hidden = !matches;
+          if (matches) visible++;
+        });
+
+        count.textContent = `${visible} document${visible === 1 ? "" : "s"}`;
+        empty.style.display = visible ? "none" : "block";
+      }
+
+      search.addEventListener("input", filterDocuments);
+      category.addEventListener("change", filterDocuments);
+      filterDocuments();
+    </script>
   </body>
 </html>
