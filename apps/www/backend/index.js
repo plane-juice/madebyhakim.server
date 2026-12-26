@@ -246,9 +246,12 @@ If you did not request this code, you can safely ignore this email.
     return res.json(userData);
   });
 
-  router.get("/GetPFP/:UserHandle", async (req, res) => {
-    const UserHandle = req.params.UserHandle;
-    const imagePath = path.join(PFPPath, UserHandle + ".jpg");
+  router.get("/GetPFP/:UserId", async (req, res) => {
+    const UserId = req.params.UserId;
+    if (!/^\d+$/.test(UserId))
+      return res.status(404).send("Image not found");
+
+    const imagePath = path.join(PFPPath, UserId + ".jpg");
     res.sendFile(imagePath, (err) => {
       if (err) {
         res.status(404).send("Image not found");
@@ -277,7 +280,7 @@ If you did not request this code, you can safely ignore this email.
         if (!cookie) return res.status(401).json({ error: "Not signed in" });
 
         const [rows] = await pool.execute(
-          `SELECT u.handle
+          `SELECT u.id
          FROM sessions s
          JOIN users u ON s.user_id = u.id
          WHERE s.token = ?`,
@@ -289,8 +292,8 @@ If you did not request this code, you can safely ignore this email.
         if (!req.file)
           return res.status(400).json({ error: "No file uploaded" });
 
-        const handle = rows[0].handle;
-        const targetPath = path.join(PFPPath, `${handle}.jpg`);
+        const userId = rows[0].id;
+        const targetPath = path.join(PFPPath, `${userId}.jpg`);
 
         // Delete old image
         if (fs.existsSync(targetPath)) fs.unlinkSync(targetPath);

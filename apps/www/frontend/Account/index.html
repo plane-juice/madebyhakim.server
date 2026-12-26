@@ -627,7 +627,7 @@ const humanReadable = `${formattedDate}, ${daysAgo}`;
 document.getElementById("member_since").innerHTML =
   "<strong>Member since:</strong> " + humanReadable;
 
-      document.getElementById("pfp").src = window.siteDomains.apiUrl("/GetPFP/" + accountData.handle);
+      document.getElementById("pfp").src = window.siteDomains.apiUrl("/GetPFP/" + accountData.id);
       
       
   })()
