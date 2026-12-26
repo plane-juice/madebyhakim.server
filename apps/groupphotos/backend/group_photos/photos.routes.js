@@ -83,14 +83,50 @@ function serveFile(req, res, filePath, mimeType, ext, filename = "file") {
   const stat = fs.statSync(filePath);
 
   res.setHeader("Content-Type", mimeType || "application/octet-stream");
-
-  // 👇 THIS is what makes downloads have correct extension
   res.setHeader("Content-Disposition", `inline; filename="${filename}.${ext}"`);
-  console.log(filename, ext);
-  res.setHeader("Content-Length", stat.size);
-
   res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+  res.setHeader("Accept-Ranges", "bytes");
 
+  const rangeHeader = req.headers.range;
+  const rangeMatch =
+    typeof rangeHeader === "string" &&
+    /^bytes=(\d*)-(\d*)$/i.exec(rangeHeader.trim());
+
+  if (rangeMatch && (rangeMatch[1] || rangeMatch[2])) {
+    const size = stat.size;
+    let start;
+    let end;
+
+    if (!rangeMatch[1]) {
+      const suffixLength = Number(rangeMatch[2]);
+      if (suffixLength === 0 || size === 0) {
+        res.setHeader("Content-Range", `bytes */${size}`);
+        return res.status(416).end();
+      }
+      start = Math.max(size - suffixLength, 0);
+      end = size - 1;
+    } else {
+      start = Number(rangeMatch[1]);
+      end = rangeMatch[2] ? Number(rangeMatch[2]) : size - 1;
+      if (
+        !Number.isSafeInteger(start) ||
+        start >= size ||
+        end < start ||
+        size === 0
+      ) {
+        res.setHeader("Content-Range", `bytes */${size}`);
+        return res.status(416).end();
+      }
+      end = Math.min(end, size - 1);
+    }
+
+    res.status(206);
+    res.setHeader("Content-Range", `bytes ${start}-${end}/${size}`);
+    res.setHeader("Content-Length", end - start + 1);
+    return fs.createReadStream(filePath, { start, end }).pipe(res);
+  }
+
+  res.setHeader("Content-Length", stat.size);
   fs.createReadStream(filePath).pipe(res);
 }
 router.get(
