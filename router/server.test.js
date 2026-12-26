@@ -82,24 +82,22 @@ describe("Host router", () => {
     expect(unknownPath.status).toBe(404);
     expect(unknownHost.text).toContain("Page not found");
     expect(unknownPath.text).toContain("Page not found");
-    expect(unknownPath.text).toContain("/404-assets/Morse.png");
-    expect(unknownPath.text).toContain("/404-assets/Booklog.png");
-    expect(unknownPath.text).toContain("/404-assets/Semaphore.png");
+    expect(unknownPath.text).toContain("/404-assets/morse.png");
+    expect(unknownPath.text).toContain("/404-assets/booklog.png");
+    expect(unknownPath.text).toContain("/404-assets/semaphore.png");
     expect(unknownPath.text).toContain("/404-assets/favicon.png");
     expect(unknownPath.text).toContain('data-site-root-link=""');
   });
 
-  it.each([
-    "MorseIcon.png",
-    "BooklogIcon.png",
-    "SemaphoreIcon.png",
-    "favicon.png",
-  ])("serves the 404 page image %s", async (image) => {
-    const response = await request(router)
-      .get(`/404-assets/${image}`)
-      .set("Host", "unknown.example.test");
+  it.each(["morse.png", "booklog.png", "semaphore.png", "favicon.png"])(
+    "serves the 404 page image %s",
+    async (image) => {
+      const response = await request(router)
+        .get(`/404-assets/${image}`)
+        .set("Host", "unknown.example.test");
 
-    expect(response.status).toBe(200);
-    expect(response.headers["content-type"]).toMatch(/^image\/png/);
-  });
+      expect(response.status).toBe(200);
+      expect(response.headers["content-type"]).toMatch(/^image\/png/);
+    },
+  );
 });
