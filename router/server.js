@@ -66,6 +66,10 @@ server.locals.services = services;
 server.use(express.json({ limit: "2mb" }));
 server.use(express.urlencoded({ extended: false }));
 server.use(cookieParser());
+server.use(
+  "/404-assets",
+  express.static(path.join(__dirname, "404")),
+);
 
 server.use((req, res, next) => {
   const hostname = normalizeDomain(req.hostname);

@@ -78,5 +78,23 @@ describe("Host router", () => {
     expect(unknownPath.status).toBe(404);
     expect(unknownHost.text).toContain("Page not found");
     expect(unknownPath.text).toContain("Page not found");
+    expect(unknownPath.text).toContain("/404-assets/MorseIcon.png");
+    expect(unknownPath.text).toContain("/404-assets/BooklogIcon.png");
+    expect(unknownPath.text).toContain("/404-assets/SemaphoreIcon.png");
+    expect(unknownPath.text).toContain("/404-assets/favicon.png");
+  });
+
+  it.each([
+    "MorseIcon.png",
+    "BooklogIcon.png",
+    "SemaphoreIcon.png",
+    "favicon.png",
+  ])("serves the 404 page image %s", async (image) => {
+    const response = await request(router)
+      .get(`/404-assets/${image}`)
+      .set("Host", "unknown.example.test");
+
+    expect(response.status).toBe(200);
+    expect(response.headers["content-type"]).toMatch(/^image\/png/);
   });
 });
