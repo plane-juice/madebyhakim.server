@@ -82,6 +82,7 @@ describe("Host router", () => {
     expect(unknownPath.text).toContain("/404-assets/BooklogIcon.png");
     expect(unknownPath.text).toContain("/404-assets/SemaphoreIcon.png");
     expect(unknownPath.text).toContain("/404-assets/favicon.png");
+    expect(unknownPath.text).toContain('data-site-root-link=""');
   });
 
   it.each([
