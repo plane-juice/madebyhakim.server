@@ -1,6 +1,10 @@
 const path = require("path");
-const axios = require("axios");
-const WebSocket = require("ws");
+const { createRequire } = require("module");
+const requireFromRouter = createRequire(
+  path.resolve(__dirname, "../router/package.json"),
+);
+const axios = requireFromRouter("axios");
+const WebSocket = requireFromRouter("ws");
 module.exports = (express) => {
   app.use(express.static(path.join(__dirname, "public")));
 
