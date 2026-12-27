@@ -145,7 +145,7 @@ async function handleRequest(request) {
     requestUrl.pathname + requestUrl.search,
     targetWebsite,
   );
-
+  console.log("67", requestUrl.pathname, requestUrl.search);
   // ─────────────────────────────────────────
   // 4. Send through backend proxy
   // ─────────────────────────────────────────
