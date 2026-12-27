@@ -13,12 +13,12 @@ const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: MAX_PROFILE_PICTURE_SIZE },
 });
-const pool = require("../../../../services/sql");
+const pool = require("../../../services/sql");
 const { getUserFromSession: getUser } = require("../../www/backend/auth.js");
 const { canViewAlbum, hasPermission } = require("./permissions.js");
 const { getVideoProcessingStatuses } = require("./video-processing.js");
 
-const storage = require("../../../../services/storage");
+const storage = require("../../../services/storage");
 const BASE_DIR = storage.resolve("groupPhotos");
 
 /* ---------------- helpers ---------------- */
@@ -66,8 +66,7 @@ router.get(
       );
       for (const photo of photos) {
         if (photo.mime?.startsWith("video/")) {
-          const status =
-            videoStatuses.get(String(photo.id)) || "processing";
+          const status = videoStatuses.get(String(photo.id)) || "processing";
           photo.processingStatus = status === "ready" ? null : status;
           continue;
         }
@@ -106,7 +105,14 @@ router.post(
 
     const { albumId } = req.params;
 
-    if (!(await hasPermission(user.id, "modify_album", albumId, req.params.groupId)))
+    if (
+      !(await hasPermission(
+        user.id,
+        "modify_album",
+        albumId,
+        req.params.groupId,
+      ))
+    )
       return res.status(403).json({
         error: "Forbidden",
       });
@@ -225,7 +231,9 @@ router.delete("/group_photos/:groupId/:albumId", async (req, res) => {
       [albumId],
     );
 
-    await conn.execute(`DELETE FROM groupphotos.albums WHERE id = ?`, [albumId]);
+    await conn.execute(`DELETE FROM groupphotos.albums WHERE id = ?`, [
+      albumId,
+    ]);
 
     // Best-effort filesystem cleanup
     for (const p of photos) {

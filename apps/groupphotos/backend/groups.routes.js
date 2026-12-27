@@ -13,7 +13,7 @@ const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: MAX_PROFILE_PICTURE_SIZE },
 });
-const pool = require("../../../../services/sql");
+const pool = require("../../../services/sql");
 const { getUserFromSession: getUser } = require("../../www/backend/auth.js");
 const { canViewAlbum, hasPermission } = require("./permissions.js");
 const storage = require("../../../services/storage");
