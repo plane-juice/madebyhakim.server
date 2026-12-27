@@ -1,7 +1,7 @@
 const path = require("path");
 const { createRequire } = require("module");
 const requireFromRouter = createRequire(
-  path.resolve(__dirname, "../router/package.json"),
+  path.resolve(__dirname, "../../router/package.json"),
 );
 const axios = requireFromRouter("axios");
 const WebSocket = requireFromRouter("ws");
