@@ -2,19 +2,19 @@ const { createRequire } = require("module");
 const fs = require("fs");
 const path = require("path");
 const requireFromRouter = createRequire(
-  path.resolve(__dirname, "../../../../router/package.json"),
+  path.resolve(__dirname, "../../../router/package.json"),
 );
 const express = requireFromRouter("express");
 const router = express.Router();
 const multer = requireFromRouter("multer");
 const sharp = requireFromRouter("sharp");
 const FileType = requireFromRouter("file-type");
-const pool = require("../../../../services/sql");
-const { getUserFromSession: getUser } = require("../../../www/backend/auth.js");
+const pool = require("../../../services/sql");
+const { getUserFromSession: getUser } = require("../../www/backend/auth.js");
 const { canViewAlbum, hasPermission } = require("./permissions.js");
 const mime = requireFromRouter("mime-types");
 const archiver = requireFromRouter("archiver");
-const storage = require("../../../../services/storage");
+const storage = require("../../../services/storage");
 const {
   enqueueVideoProcessing,
   getVideoProcessingStatus,
@@ -433,11 +433,18 @@ router.post(
       return res.status(400).json({ error: "Invalid chunk details" });
     }
 
-    const tempDir = path.join(BASE_DIR, "temp_chunks", `${user.id}-${uploadId}`);
+    const tempDir = path.join(
+      BASE_DIR,
+      "temp_chunks",
+      `${user.id}-${uploadId}`,
+    );
 
     if (!fs.existsSync(tempDir)) fs.mkdirSync(tempDir, { recursive: true });
 
-    await fs.promises.rename(req.file.path, path.join(tempDir, String(chunkIndex)));
+    await fs.promises.rename(
+      req.file.path,
+      path.join(tempDir, String(chunkIndex)),
+    );
 
     res.json({ success: true });
   },

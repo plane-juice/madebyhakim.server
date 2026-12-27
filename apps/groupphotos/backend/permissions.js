@@ -1,11 +1,15 @@
-const pool = require("../../../../services/sql");
+const pool = require("../../../services/sql");
 
 /**
  * Checks whether a user has a specific album permission
  * Owner is handled outside this function
  */
-async function hasPermission(userId, permission, albumId = null, groupId = null) {
-
+async function hasPermission(
+  userId,
+  permission,
+  albumId = null,
+  groupId = null,
+) {
   let query;
   let params;
 
@@ -37,8 +41,15 @@ async function hasPermission(userId, permission, albumId = null, groupId = null)
       LIMIT 1
     `;
 
-    params = [userId, albumId, groupId, groupId, userId, permission, permission];
-
+    params = [
+      userId,
+      albumId,
+      groupId,
+      groupId,
+      userId,
+      permission,
+      permission,
+    ];
   } else {
     query = `
       SELECT 1
@@ -63,9 +74,9 @@ async function hasPermission(userId, permission, albumId = null, groupId = null)
 
   return !!row;
 }
-async function canViewAlbum(userId, albumId, groupId = null){
-    const [[row]] = await pool.execute(
-        `
+async function canViewAlbum(userId, albumId, groupId = null) {
+  const [[row]] = await pool.execute(
+    `
         SELECT 1
     FROM groupphotos.albums a
     JOIN groupphotos.\`groups\` g
@@ -85,13 +96,13 @@ async function canViewAlbum(userId, albumId, groupId = null){
     LIMIT 1
             
         `,
-        [userId, albumId, groupId, groupId, userId]
-    );
+    [userId, albumId, groupId, groupId, userId],
+  );
 
-    return !!row;
+  return !!row;
 }
 
 module.exports = {
-    hasPermission,
-    canViewAlbum
+  hasPermission,
+  canViewAlbum,
 };

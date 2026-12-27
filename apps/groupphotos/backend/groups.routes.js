@@ -2,7 +2,7 @@ const { createRequire } = require("module");
 const fs = require("fs");
 const path = require("path");
 const requireFromRouter = createRequire(
-  path.resolve(__dirname, "../../../../router/package.json"),
+  path.resolve(__dirname, "../../../router/package.json"),
 );
 const express = requireFromRouter("express");
 const router = express.Router();
@@ -14,9 +14,9 @@ const upload = multer({
   limits: { fileSize: MAX_PROFILE_PICTURE_SIZE },
 });
 const pool = require("../../../../services/sql");
-const { getUserFromSession: getUser } = require("../../../www/backend/auth.js");
+const { getUserFromSession: getUser } = require("../../www/backend/auth.js");
 const { canViewAlbum, hasPermission } = require("./permissions.js");
-const storage = require("../../../../services/storage");
+const storage = require("../../../services/storage");
 const BASE_DIR = storage.resolve("groupPhotos");
 
 /* ---------------- helpers ---------------- */
@@ -299,7 +299,9 @@ router.delete("/group_photos/:groupId", async (req, res) => {
       groupId,
     ]);
 
-    await conn.execute(`DELETE FROM groupphotos.\`groups\` WHERE id = ?`, [groupId]);
+    await conn.execute(`DELETE FROM groupphotos.\`groups\` WHERE id = ?`, [
+      groupId,
+    ]);
 
     // Best-effort filesystem cleanup
     for (const p of photos) {

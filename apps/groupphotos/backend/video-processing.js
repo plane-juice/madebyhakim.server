@@ -2,12 +2,12 @@ const { createRequire } = require("module");
 const fs = require("fs");
 const path = require("path");
 const requireFromRouter = createRequire(
-  path.resolve(__dirname, "../../../../router/package.json"),
+  path.resolve(__dirname, "../../../router/package.json"),
 );
 const sharp = requireFromRouter("sharp");
 const pool = require("../../../../services/sql");
-const { compressVideo, getFirstFrame } = require("../../../../services/ffmpeg");
-const storage = require("../../../../services/storage");
+const { compressVideo, getFirstFrame } = require("../../../services/ffmpeg");
+const storage = require("../../../services/storage");
 
 const BASE_DIR = storage.resolve("groupPhotos");
 const JOBS_TABLE = "groupphotos.video_processing_jobs";
@@ -22,7 +22,8 @@ let workerStarted = false;
 function ensureJobsTable() {
   if (!createTablePromise) {
     createTablePromise = pool
-      .execute(`
+      .execute(
+        `
         CREATE TABLE IF NOT EXISTS ${JOBS_TABLE} (
           id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
           photo_id BIGINT UNSIGNED NOT NULL,
@@ -38,7 +39,8 @@ function ensureJobsTable() {
           UNIQUE KEY uq_video_jobs_photo_id (photo_id),
           KEY idx_video_jobs_claim (status, created_at, claimed_at)
         )
-      `)
+      `,
+      )
       .then(() => undefined)
       .catch((error) => {
         createTablePromise = undefined;
@@ -146,7 +148,10 @@ async function writeVideoThumbnail(videoPath, thumbnailPath) {
     const placeholder = Buffer.from(
       '<svg width="320" height="240" xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="#e5e7eb"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-size="24" fill="#374151">Video</text></svg>',
     );
-    await fs.promises.writeFile(thumbnailPath, await sharp(placeholder).jpeg().toBuffer());
+    await fs.promises.writeFile(
+      thumbnailPath,
+      await sharp(placeholder).jpeg().toBuffer(),
+    );
   }
 }
 
