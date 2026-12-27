@@ -1,16 +1,11 @@
 const path = require("path");
 const { createRequire } = require("module");
 const requireFromRouter = createRequire(
-  path.resolve(__dirname, "../../../router/package.json"),
+  path.resolve(__dirname, "../../../../router/package.json"),
 );
 
 const { createServer } = requireFromRouter("node:http");
-const scramjetPath = path.join(
-  path.dirname(
-    requireFromRouter.resolve("@mercuryworkshop/scramjet/package.json"),
-  ),
-  "dist",
-);
+const { scramjetPath } = requireFromRouter("@mercuryworkshop/scramjet/path");
 const { baremuxPath } = requireFromRouter("@mercuryworkshop/bare-mux/node");
 const { epoxyPath } = requireFromRouter("@mercuryworkshop/epoxy-transport");
 const wisp = requireFromRouter("@mercuryworkshop/wisp-js/server");
