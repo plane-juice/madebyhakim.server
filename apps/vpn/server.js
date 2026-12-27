@@ -1,7 +1,6 @@
+const axios = require("axios");
+const WebSocket = require("ws");
 module.exports = (express) => {
-  const axios = require("axios");
-  const WebSocket = require("ws");
-
   const path = require("path");
 
   app.use(express.static(path.join(__dirname, "public")));
