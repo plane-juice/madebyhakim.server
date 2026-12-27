@@ -12,7 +12,7 @@ module.exports = (express) => {
   router.use(express.static(path.join(__dirname, "public")));
 
   const PROXY_DOMAIN = "vpn." + process.env.WEBSITE_DOMAIN;
-
+  console.log("[VPN] Proxy domain:", PROXY_DOMAIN);
   // Skrip Proteksi Tambahan: Menghapus kemampuan website target mendaftarkan Service Worker mereka sendiri
   const INJECTED_SCRIPT = `
   <script>
