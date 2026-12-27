@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biodata | Loading…</title>
+<link rel="icon" href="../../logo.png" type="image/x-icon">
+<link rel="stylesheet" href="../../styles.css">
+<style>
+html { font-size: 16px; }
+body {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+.profile-wrapper {
+  display: flex;
+  justify-content: center;
+  padding: 2em 0 2em 0;
+  font-size: calc(0vw + 0vh + 15px);
+}
+.profile-card {
+  width: 100%;
+  max-width: 700px;
+  background-color: #1e3d2f;
+  border-radius: 16px;
+  overflow: hidden;
+  color: rgb(255, 120, 70);
+}
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  padding: 1.5em;
+  border-bottom: 1px solid rgba(255, 120, 70, 0.2);
+}
+.profile-header h2 {
+  margin: 0;
+  font-size: 1.3em;
+  color: rgb(255, 120, 70);
+}
+.profile-role {
+  margin: 4px 0 0;
+  font-size: 0.85em;
+  color: rgba(255, 120, 70, 0.65);
+}
+.profile-section {
+  padding: 1.25em 1.5em;
+  border-bottom: 1px solid rgba(255, 120, 70, 0.2);
+}
+.profile-section:last-child { border-bottom: none; }
+.profile-section h3 {
+  margin: 0 0 0.75em;
+  font-size: 0.75em;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(255, 120, 70, 0.5);
+}
+.profile-section p {
+  margin: 0 0 0.5em;
+  font-size: 0.9em;
+  color: rgba(255, 120, 70, 0.85);
+  line-height: 1.5;
+}
+.profile-section p:last-child { margin-bottom: 0; }
+.profile-section strong {
+  color: rgb(255, 120, 70);
+  font-weight: 600;
+}
+p a { text-decoration: none; color: rgb(255, 120, 70); }
+</style>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="nav-left">
+    <a href="../../"><img src="../../logo.png" alt="Logo" class="logo" /></a>
+  </div>
+  <div class="nav-center">
+    <a href="#" class="nav-link" style="color:rgb(255,120,70);font-family:SportsWorld;font-size:180%;font-weight:bold;letter-spacing:0.1rem;">STUDENT BIODATA</a>
+  </div>
+  <div class="nav-right">
+    <button class="menu-btn" id="menuBtn">☰</button>
+    <div class="dropdown" id="dropdown">
+      <a href="../../">Home</a>
+      <a href="../../finances">Finances</a>
+      <a href="../../Students">Students</a>
+       <a href="../memories">Memories</a>
+    </div>
+  </div>
+</header>
+
+<main style="padding:40px;background:rgb(80,120,90);display:flex;align-items:center;justify-content:center">
+  <div style="display:flex;gap:30px;flex-wrap:wrap;align-items:flex-start;max-width:calc(70vh + 570px)">
+
+    <img id="profile-photo" src="" alt="Profile"
+      style="max-width:70vw;max-height:50vh;object-fit:cover;margin-right:auto;position:relative;border-radius:17px">
+
+    <div class="profile-wrapper" style="margin-left:auto;max-width:calc(min(570px,65vw))">
+      <div class="profile-card">
+
+        <div class="profile-header">
+          <div>
+            <h2 id="s-name"></h2>
+            <p class="profile-role" id="s-subtitle"></p>
+          </div>
+        </div>
+
+        <!-- Information -->
+        <div class="profile-section" id="sec-info"></div>
+
+        <!-- Fees and Fines (always shown, populated via sheet) -->
+        <div class="profile-section" id="sec-fees"></div>
+
+        <!-- Roles in Tinombala -->
+        <div class="profile-section" id="sec-roles"></div>
+
+        <!-- Contact -->
+        <div class="profile-section" id="sec-contacts"></div>
+
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-top">
+    <img src="../../logo.png" alt="Tinombala Logo" class="footer-logo">
+    <h2>Organization of Tinombala</h2>
+  </div>
+  <div class="footer-main">
+    <div class="footer-left">
+      <p>9 Tinombala <br>Budi Mulia Dua Bintaro<br>Jl. Raya Jombang, Ciputat <br>Kota Tangerang Selatan, Indonesia</p>
+      <p class="footer-motto">"Tinombala Ita Mosintuvu" <br>A local expression from Mount Tinombala, Sulawesi</p>
+    </div>
+    <div class="footer-right">
+      <h1>Dedicated to the wonderful students of 9 Tinombala</h1><br>
+      <p id="footer-links"></p>
+    </div>
+  </div>
+  <div class="footer-bottom"><p>© tinombala.online</p></div>
+</footer>
+
+<script>
+// ── Config ──────────────────────────────────────────────────────────────────
+const SHEET_ID   = "1ap9a5j27xLMYngthqpwp0o8_EJJglIZXc9beYagD5yE";
+const SHEET_NAME = "Sheet1";
+
+// ── Helpers ──────────────────────────────────────────────────────────────────
+function monthsSinceJuly2025() {
+  const start = new Date(2025, 6, 1);
+  const now   = new Date();
+  return (now.getFullYear() - start.getFullYear()) * 12 + (now.getMonth() - start.getMonth());
+}
+
+async function fetchFinances(name) {
+  const tq  = encodeURIComponent(`select C,D,E where B='${name}' limit 1`);
+  const url  = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${SHEET_NAME}&tq=${tq}`;
+  const res  = await fetch(url);
+  const text = await res.text();
+  const json = JSON.parse(text.substr(47).slice(0, -2));
+  const row  = json.table.rows[0];
+  if (!row) return null;
+  return row.c.map(cell => cell?.v ?? "");
+}
+
+// ── Render helpers ───────────────────────────────────────────────────────────
+function field(label, value) {
+  if (!value) return "";
+  return `<p><strong>${label}: </strong>${value}</p>`;
+}
+
+function hide(el) { el.style.display = "none"; }
+
+// ── Main ─────────────────────────────────────────────────────────────────────
+async function loadStudent()  {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  // 1. Determine which student
+  const slug = window.location.hash.slice(1);
+  if (!slug) { document.location="../Students" }
+
+  // 2. Load JSON
+  let s;
+  try {
+    const res = await fetch(`./Students/${slug}/data.json`);
+    if (!res.ok) throw new Error("not found");
+    s = await res.json();
+  } catch {
+    document.body.innerHTML = `<p style='color:white;padding:2em'>Could not load data for "${slug}".</p>`;
+    return;
+  }
+
+  // 3. Page title & photo
+  document.title = `Biodata | ${s.name}`;
+  document.getElementById("profile-photo").src = `./Students/${slug}/profile.png`;
+  document.getElementById("profile-photo").alt = s.name;
+  document.getElementById("profile-photo").onerror=function () {
+  console.log("e");
+  this.onerror = null;
+  this.src = "./Students/placeholder.jpg";
+};
+  // 4. Header
+  document.getElementById("s-name").textContent     = s.name;
+  document.getElementById("s-subtitle").textContent = s.subtitle ?? "";
+
+  // 5. Information section
+  const secInfo = document.getElementById("sec-info");
+  const infoFields = [
+    field("Date of Birth",            s.bday),
+    field("Hobbies",                  s.hobbies),
+    field("Favourite Lessons",        s.fav_lessons),
+    field("Favourite Extracurriculars", s.fav_extracurriculars),
+    field("High School",              s.high_school),
+  ].filter(Boolean).join("");
+
+  if (infoFields) {
+    secInfo.innerHTML = `<h3>Information</h3>${infoFields}`;
+  } else {
+    hide(secInfo);
+  }
+
+  // 6. Roles section
+  const secRoles = document.getElementById("sec-roles");
+  if (s.roles && Object.entries(s.roles).length ) {
+    const rows = Object.entries(s.roles).map(([title, period]) => `<p><strong>${title}: </strong>${period}</p>`).join("");
+    secRoles.innerHTML = `<h3>Roles in Tinombala</h3>${rows}`;
+  } else {
+    hide(secRoles);
+  }
+
+  // 7. Contacts section
+  const secContacts = document.getElementById("sec-contacts");
+if (s.contacts && Object.entries(s.contacts).length) {
+  const launchIcon = `<svg aria-hidden="true" viewBox="0 0 16 16" style="width:13px;height:13px;vertical-align:middle;margin-left:4px;opacity:0.7;fill:rgb(255,120,70);display:inline-block"><path fill-rule="evenodd" d="M2.5 5.248a2.75 2.75 0 0 1 2.75-2.75H6a.75.75 0 0 1 0 1.5h-.75c-.69 0-1.25.56-1.25 1.25v5.438c0 .69.56 1.25 1.25 1.25h5.5c.691 0 1.25-.56 1.25-1.25V10a.75.75 0 0 1 1.5 0v.686a2.75 2.75 0 0 1-2.75 2.75h-5.5a2.75 2.75 0 0 1-2.75-2.75zM12 5.06 8.03 9.03A.75.75 0 0 1 6.97 7.97L10.94 4H9a.75.75 0 0 1 0-1.5h3.25c.69 0 1.25.56 1.25 1.25V7A.75.75 0 0 1 12 7z" clip-rule="evenodd"></path></svg>`;
+  const rows = Object.entries(s.contacts).map(([label, value]) => {
+    const isLink = value.includes("<a");
+    let display = value;
+    if (isLink) {
+      display = value
+        .replace(/(<a )/, `$1style="text-decoration:underline;" `)
+        .replace(/(<\/a>)/, `${launchIcon}$1`);
+    }
+    return `<p><strong>${label}:</strong> ${display}</p>`;
+  }).join("");
+  secContacts.innerHTML = `<h3>Contact</h3>${rows}`;
+} else {
+  hide(secContacts);
+}
+
+  // 8. Fees and Fines (always shown)
+  const secFees = document.getElementById("sec-fees");
+  try {
+    const finances = await fetchFinances(s.name);
+    if (finances) {
+      const owed = Math.max(0, monthsSinceJuly2025() - finances[0]);
+      secFees.innerHTML = `
+        <h3>Fees and Fines</h3>
+        <p><strong>Monthly Class Fee: </strong>${owed} (Rp${Number(owed) * 15}.000,00)</p>
+        <p><strong>Paid Fines: </strong>${finances[2]} (Rp${Number(finances[2]) * 5}.000,00) / ${finances[1]} (Rp${Number(finances[1]) * 5}.000,00)</p>
+        <p><strong>Unpaid Total: </strong>Rp${Number(owed) * 15 + (Number(finances[1])-Number(finances[2])) * 5}.000,00</p>`;
+    } else {
+      secFees.innerHTML = `<h3>Fees and Fines</h3><p>No data found.</p>`;
+    }
+  } catch {
+    secFees.innerHTML = `<h3>Fees and Fines</h3><p>Could not load finance data.</p>`;
+  }
+
+  // 9. Footer student links — load from student-list.json
+  try {
+    const listRes  = await fetch("./student-list.json");
+    const list     = await listRes.json();
+    document.getElementById("footer-links").innerHTML =
+      list.map(p => `<a href="./#${p.slug}">${p.name}</a>`).join(" · ");
+  } catch {
+    // footer links are nice-to-have, fail silently
+  }
+
+  // 10. Nav dropdown
+  const menuBtn  = document.getElementById("menuBtn");
+  const dropdown = document.getElementById("dropdown");
+  menuBtn.addEventListener("click", () => {
+    dropdown.style.display = dropdown.style.display === "flex" ? "none" : "flex";
+  });
+  document.addEventListener("click", e => {
+    if (!menuBtn.contains(e.target) && !dropdown.contains(e.target))
+      dropdown.style.display = "none";
+  });
+}
+loadStudent(); // on first load
+window.addEventListener("hashchange", loadStudent); // on hash chang
+ const navbar = document.querySelector(".navbar");
+
+window.addEventListener("scroll", () => {
+  if (window.scrollY > 50) {
+    navbar.classList.add("shrink");
+  } else {
+    navbar.classList.remove("shrink");
+  }
+});
+
+</script>
+</body>
+</html>

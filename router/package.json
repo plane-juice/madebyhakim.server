@@ -16,11 +16,13 @@
     "bcryptjs": "^3.0.2",
     "multer": "^2.0.2",
     "mime-types": "^3.0.1",
-    "file-type": "^16.5.4",
+    "file-type": "21.3.1",
     "sharp": "^0.34.3",
     "archiver": "^7.0.1",
+    "resend": "^6.51.2",
+    "axios": "^1.7.9",
     "cookie-parser": "^1.4.7",
-    "resend": "^6.51.2"
+    "ws": "^8.18.0"
   },
   "devDependencies": {
     "supertest": "^7.1.4",
