@@ -15,42 +15,42 @@ module.exports = (express) => {
 
   // Skrip Proteksi Tambahan: Menghapus kemampuan website target mendaftarkan Service Worker mereka sendiri
   const INJECTED_SCRIPT = `
-<script>
-(function() {
-    // 1. BLOKIR SERVICE WORKER BAWAAN TARGET (Mencegah Tabrakan Proxy)
-    if ('serviceWorker' in navigator) {
-        Object.defineProperty(navigator, 'serviceWorker', {
-            get: function() {
-                return {
-                    register: function() { 
-                        console.log('[Proxy Guard] Memblokir pendaftaran Service Worker internal target.');
-                        return new Promise((resolve) => resolve({ scope: '/' })); 
-                    },
-                    getRegistration: function() { return new Promise((resolve) => resolve(undefined)); },
-                    getRegistrations: function() { return new Promise((resolve) => resolve([])); },
-                    addEventListener: function() {},
-                    removeEventListener: function() {}
-                };
-            },
-            configurable: false
-        });
-    }
+  <script>
+  (function() {
+      // 1. BLOKIR SERVICE WORKER BAWAAN TARGET (Mencegah Tabrakan Proxy)
+      if ('serviceWorker' in navigator) {
+          Object.defineProperty(navigator, 'serviceWorker', {
+              get: function() {
+                  return {
+                      register: function() {
+                          console.log('[Proxy Guard] Memblokir pendaftaran Service Worker internal target.');
+                          return new Promise((resolve) => resolve({ scope: '/' }));
+                      },
+                      getRegistration: function() { return new Promise((resolve) => resolve(undefined)); },
+                      getRegistrations: function() { return new Promise((resolve) => resolve([])); },
+                      addEventListener: function() {},
+                      removeEventListener: function() {}
+                  };
+              },
+              configurable: false
+          });
+      }
 
-    // 2. PROTEKSI WEBSOCKET ANTI-TAMPER
-    const WebSocketAsli = window.WebSocket;
-    const WebSocketModifikasi = function(urlTarget, protocols) {
-        const domainProxy = window.location.origin;
-        const protokolWsProxy = domainProxy.replace(/^http/, 'ws');
-        const urlBaru = \`\${protokolWsProxy}/proxy-gateway/\${urlTarget}\`;
-        return protocols ? new WebSocketAsli(urlBaru, protocols) : new WebSocketAsli(urlBaru);
-    };
-    WebSocketModifikasi.prototype = WebSocketAsli.prototype;
-    
-    Object.defineProperty(window, 'WebSocket', { value: WebSocketModifikasi, writable: false, configurable: false, enumerable: true });
-    Object.defineProperty(window.WebSocket, 'toString', { value: function() { return 'function WebSocket() { [native code] }'; }, writable: false, configurable: false });
-})();
-</script>
-`;
+      // 2. PROTEKSI WEBSOCKET ANTI-TAMPER
+      const WebSocketAsli = window.WebSocket;
+      const WebSocketModifikasi = function(urlTarget, protocols) {
+          const domainProxy = window.location.origin;
+          const protokolWsProxy = domainProxy.replace(/^http/, 'ws');
+          const urlBaru = \`\${protokolWsProxy}/proxy-gateway/\${urlTarget}\`;
+          return protocols ? new WebSocketAsli(urlBaru, protocols) : new WebSocketAsli(urlBaru);
+      };
+      WebSocketModifikasi.prototype = WebSocketAsli.prototype;
+
+      Object.defineProperty(window, 'WebSocket', { value: WebSocketModifikasi, writable: false, configurable: false, enumerable: true });
+      Object.defineProperty(window.WebSocket, 'toString', { value: function() { return 'function WebSocket() { [native code] }'; }, writable: false, configurable: false });
+  })();
+  </script>
+  `;
 
   router.all("/proxy-gateway/{*splat}", async (req, res) => {
     const targetUrl =
@@ -185,4 +185,5 @@ module.exports = (express) => {
       socket.destroy();
     }
   });
+  return router;
 };
