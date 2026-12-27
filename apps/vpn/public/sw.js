@@ -109,6 +109,7 @@ async function handleRequest(request) {
     console.log("[SW] Website navigation:", request.url);
     // Add your navigation-specific logic here.
   }
+  console.log("a");
   // ─────────────────────────────────────────
   // 1. NEVER intercept /proxy-gateway/
   // ─────────────────────────────────────────
@@ -119,7 +120,7 @@ async function handleRequest(request) {
   ) {
     return fetch(request);
   }
-
+  console.log("b");
   // ─────────────────────────────────────────
   // 2. Get target website
   // ─────────────────────────────────────────
@@ -140,12 +141,12 @@ async function handleRequest(request) {
   // ─────────────────────────────────────────
   // 3. Construct target URL
   // ─────────────────────────────────────────
-
+  console.log("c");
   const targetUrl = new URL(
     requestUrl.pathname + requestUrl.search,
     targetWebsite,
   );
-  console.log("67", requestUrl.pathname, requestUrl.search);
+
   // ─────────────────────────────────────────
   // 4. Send through backend proxy
   // ─────────────────────────────────────────
