@@ -1,3 +1,4 @@
+const path = require("path");
 const { createRequire } = require("module");
 const requireFromRouter = createRequire(
   path.resolve(__dirname, "../../../../router/package.json"),
