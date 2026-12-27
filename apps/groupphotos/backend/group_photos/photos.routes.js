@@ -417,13 +417,27 @@ router.post(
     if (!(await hasPermission(user.id, "upload_file", albumId, groupId))) {
       return res.status(403).json({ error: "Forbidden" });
     }
-    const { index, filename } = req.body;
+    const { index, total, uploadId } = req.body;
+    const chunkIndex = Number(index);
+    const totalChunks = Number(total);
+    if (
+      typeof uploadId !== "string" ||
+      !/^[a-zA-Z0-9_-]{1,100}$/.test(uploadId) ||
+      !Number.isInteger(chunkIndex) ||
+      !Number.isInteger(totalChunks) ||
+      chunkIndex < 0 ||
+      totalChunks < 1 ||
+      chunkIndex >= totalChunks
+    ) {
+      await fs.promises.unlink(req.file.path);
+      return res.status(400).json({ error: "Invalid chunk details" });
+    }
 
-    const tempDir = path.join(BASE_DIR, "temp_chunks", user.id + filename);
+    const tempDir = path.join(BASE_DIR, "temp_chunks", `${user.id}-${uploadId}`);
 
     if (!fs.existsSync(tempDir)) fs.mkdirSync(tempDir, { recursive: true });
 
-    await fs.promises.rename(req.file.path, path.join(tempDir, String(index)));
+    await fs.promises.rename(req.file.path, path.join(tempDir, String(chunkIndex)));
 
     res.json({ success: true });
   },
@@ -433,13 +447,23 @@ router.post("/group_photos/:groupId/:albumId/merge", async (req, res) => {
   if (!user.signed_in) return res.status(401).json({ error: "login required" });
 
   const { groupId, albumId } = req.params;
-  const { filename, totalChunks } = req.body;
+  const { filename, totalChunks, uploadId } = req.body;
   let photoId = null;
 
   if (!(await hasPermission(user.id, "upload_file", albumId, groupId)))
     return res.status(403).json({ error: "Forbidden" });
 
-  const tempDir = path.join(BASE_DIR, "temp_chunks", user.id + filename);
+  if (
+    typeof filename !== "string" ||
+    !Number.isInteger(totalChunks) ||
+    totalChunks < 1 ||
+    typeof uploadId !== "string" ||
+    !/^[a-zA-Z0-9_-]{1,100}$/.test(uploadId)
+  ) {
+    return res.status(400).json({ error: "Invalid upload details" });
+  }
+
+  const tempDir = path.join(BASE_DIR, "temp_chunks", `${user.id}-${uploadId}`);
 
   try {
     const ext = path.extname(filename);
@@ -526,6 +550,7 @@ VALUES (?,?,?,?,?,?)`,
 
     res.json({ success: true, photo_id: photoId });
   } catch (err) {
+    fs.rmSync(tempDir, { recursive: true, force: true });
     if (photoId) {
       await pool.execute(
         "DELETE FROM groupphotos.photos WHERE id = ? AND album_id = ?",
@@ -555,8 +580,23 @@ router.get(
       return res.status(403).json({ error: "No album access" });
     }
 
-    const status = await getVideoProcessingStatus(photoId, albumId);
-    if (!status) return res.status(404).json({ error: "Video job not found" });
+    const [[photo]] = await pool.execute(
+      "SELECT mime FROM groupphotos.photos WHERE id = ? AND album_id = ? LIMIT 1",
+      [photoId, albumId],
+    );
+    if (!photo) return res.status(404).json({ error: "Photo not found" });
+
+    let status;
+    if (photo.mime?.startsWith("video/")) {
+      status = await getVideoProcessingStatus(photoId, albumId);
+      status ||= "processing";
+    } else {
+      status =
+        fs.existsSync(path.join(BASE_DIR, "thumbnails", photoId)) &&
+        fs.existsSync(path.join(BASE_DIR, "previews", photoId))
+          ? "ready"
+          : "processing";
+    }
 
     return res.json({
       status,

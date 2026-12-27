@@ -67,6 +67,19 @@ async function getVideoProcessingStatus(photoId, albumId) {
   return rows[0]?.status ?? null;
 }
 
+async function getVideoProcessingStatuses(photoIds, albumId) {
+  if (!photoIds.length) return new Map();
+  await ensureJobsTable();
+  const placeholders = photoIds.map(() => "?").join(",");
+  const [rows] = await pool.execute(
+    `SELECT photo_id, status
+     FROM ${JOBS_TABLE}
+     WHERE album_id = ? AND photo_id IN (${placeholders})`,
+    [albumId, ...photoIds],
+  );
+  return new Map(rows.map((row) => [String(row.photo_id), row.status]));
+}
+
 async function claimNextJob() {
   const [jobs] = await pool.execute(
     `SELECT id, photo_id, album_id, attempts
@@ -219,5 +232,6 @@ function startVideoProcessingWorker() {
 module.exports = {
   enqueueVideoProcessing,
   getVideoProcessingStatus,
+  getVideoProcessingStatuses,
   startVideoProcessingWorker,
 };

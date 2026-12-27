@@ -16,6 +16,7 @@ const upload = multer({
 const pool = require("../../../../services/sql");
 const { getUserFromSession: getUser } = require("../../../www/backend/auth.js");
 const { canViewAlbum, hasPermission } = require("./permissions.js");
+const { getVideoProcessingStatuses } = require("./video-processing.js");
 
 const storage = require("../../../../services/storage");
 const BASE_DIR = storage.resolve("groupPhotos");
@@ -47,7 +48,7 @@ router.get(
       // Fetch photos
       const [photos] = await pool.execute(
         `
-      SELECT id, name,owner_id
+      SELECT id, name, owner_id, mime
       FROM groupphotos.photos
       WHERE album_id = ?
         AND id < ?
@@ -56,6 +57,28 @@ router.get(
       `,
         [albumId, before, LIMIT],
       );
+
+      const videoStatuses = await getVideoProcessingStatuses(
+        photos
+          .filter((photo) => photo.mime?.startsWith("video/"))
+          .map((photo) => photo.id),
+        albumId,
+      );
+      for (const photo of photos) {
+        if (photo.mime?.startsWith("video/")) {
+          const status =
+            videoStatuses.get(String(photo.id)) || "processing";
+          photo.processingStatus = status === "ready" ? null : status;
+          continue;
+        }
+
+        const id = String(photo.id);
+        photo.processingStatus =
+          fs.existsSync(path.join(BASE_DIR, "thumbnails", id)) &&
+          fs.existsSync(path.join(BASE_DIR, "previews", id))
+            ? null
+            : "processing";
+      }
 
       const nextCursor =
         photos.length === LIMIT ? photos[photos.length - 1].id : null;

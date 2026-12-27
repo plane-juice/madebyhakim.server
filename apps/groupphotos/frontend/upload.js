@@ -1,55 +1,79 @@
+const MAX_CONCURRENT_UPLOADS = 4;
 let uploadQueue = [];
-let uploading = false;
+let activeUploads = 0;
 
 function initUploads() {
-  uploadInput.onchange = async () => {
-    uploadQueue = [...uploadQueue, ...uploadInput.files];
+  uploadInput.onchange = () => {
+    if (!currentGroup || !currentAlbum) return;
+    uploadQueue = [
+      ...uploadQueue,
+      ...[...uploadInput.files].map((file) => {
+        const tracker = createUploadTracker(file, currentAlbum.name);
+        return {
+          file,
+          groupId: currentGroup.id,
+          albumId: currentAlbum.id,
+          tracker,
+        };
+      }),
+    ];
     uploadInput.value = "";
-    if (!uploading) processQueue();
+    processQueue();
   };
 }
 
-async function processQueue() {
-  if (!uploadQueue.length) return;
-  uploading = true;
-  const file = uploadQueue.shift();
-  await uploadOne(file);
-  uploading = false;
-  if (uploadQueue.length) processQueue();
-}
-
-async function uploadOne(rawFile) {
-  let file = rawFile;
-  if (file.type.startsWith("image/") && !file.type.startsWith("image/gif")) {
-    file = await resizeImage(file);
-  }
-
-  const trackersEl = document.getElementById("uploadTrackers");
-
+function createUploadTracker(file, albumName) {
   const el = document.createElement("div");
-  el.className = "card";
+  el.className = "upload-tracker";
 
   const status = document.createElement("div");
-  status.textContent = "0%";
+  status.className = "upload-tracker-status";
+  status.textContent = "Waiting to upload…";
 
   const name = document.createElement("div");
-  name.className = "card-name";
+  name.className = "upload-tracker-name";
   name.textContent = file.name;
 
-  el.appendChild(status);
-  el.appendChild(name);
-  trackersEl.appendChild(el);
+  const destination = document.createElement("div");
+  destination.className = "upload-tracker-destination";
+  destination.textContent = albumName;
 
-  const groupId = currentGroup.id;
-  const albumId = currentAlbum.id;
+  el.append(status, name, destination);
+  document.getElementById("uploadTrackers").appendChild(el);
+  return { el, status };
+}
+
+function processQueue() {
+  while (activeUploads < MAX_CONCURRENT_UPLOADS && uploadQueue.length) {
+    const upload = uploadQueue.shift();
+    activeUploads++;
+    uploadOne(upload).catch((error) => {
+      console.error("Unexpected photo upload error:", error);
+    }).finally(() => {
+      activeUploads--;
+      processQueue();
+    });
+  }
+}
+
+async function uploadOne(upload) {
+  const { file: rawFile, groupId, albumId, tracker } = upload;
+  const { el, status } = tracker;
+
+  let file = rawFile;
   let result;
   try {
+    status.textContent = "Preparing upload…";
+    if (file.type.startsWith("image/") && !file.type.startsWith("image/gif")) {
+      file = await resizeImage(file);
+    }
+
     result = await uploadFile(groupId, albumId, file, (progress) => {
-      status.textContent = progress + "%";
+      status.textContent = progress === 100
+        ? "Finalizing on server…"
+        : `Uploading ${progress}%`;
       if (progress === 100) {
-        status.textContent = file.type.startsWith("video/")
-          ? "Processing… (compressing video)"
-          : "Processing…";
+        status.dataset.state = "processing";
       }
     });
   } catch (error) {
@@ -61,10 +85,12 @@ async function uploadOne(rawFile) {
   }
 
   if (result.status === "queued" || result.status === "processing") {
+    status.textContent = "On server · processing video";
+    status.dataset.state = "processing";
     waitForVideoProcessing(groupId, albumId, result.photo_id, (processingStatus) => {
       status.textContent = processingStatus === "queued"
-        ? "Queued for video processing…"
-        : "Compressing video…";
+        ? "On server · queued for video"
+        : "On server · processing video";
     }).then(() => {
       el.remove();
       if (
@@ -77,7 +103,7 @@ async function uploadOne(rawFile) {
       }
     }).catch((error) => {
       console.error("Video processing failed:", error);
-      status.textContent = `Upload failed: ${
+      status.textContent = `On server · video processing needs attention: ${
         error instanceof Error ? error.message : String(error)
       }`;
     });

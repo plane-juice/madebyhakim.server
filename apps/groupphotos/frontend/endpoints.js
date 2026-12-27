@@ -227,6 +227,7 @@ async function uploadFile(
 ) {
   const CHUNK_SIZE = MAX_UPLOAD_FILE_SIZE;
   const MAX_PARALLEL = 8;
+  const uploadId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
   const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
   let uploaded = 0;
   const queue = Array.from({ length: totalChunks }, (_, i) => i);
@@ -241,6 +242,7 @@ async function uploadFile(
       form.append("total",    totalChunks);
       form.append("filename", file.name);
       form.append("size",     file.size);
+      form.append("uploadId", uploadId);
       const response = await fetch(`${BASE}/${groupId}/${albumId}/chunk`, {
         method: "POST",
         body: form,
@@ -261,7 +263,7 @@ async function uploadFile(
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ filename: file.name, totalChunks }),
+    body: JSON.stringify({ filename: file.name, totalChunks, uploadId }),
   });
   if (!response.ok) {
     throw new Error(

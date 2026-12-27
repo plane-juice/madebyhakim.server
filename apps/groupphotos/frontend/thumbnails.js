@@ -9,6 +9,7 @@ let selectedIds = new Set();
 let viewMode = "grid";
 let isSelecting = false;
 let sortMode = "date-desc";
+const pendingWatcherGenerations = new Set();
 
 // Cancellation token — incremented on every showThumbnails call
 let viewGeneration = 0;
@@ -29,6 +30,63 @@ function thumbURL(p) {
 function previewURL(p) {
   if (p._thumbOverride) return p._thumbOverride;
   return `/group_photos/${currentGroup.id}/${currentAlbum.id}/${p.id}/preview`;
+}
+
+function processingLabel(photo) {
+  if (photo.processingStatus === "failed") return "Processing failed";
+  if (photo.processingStatus === "queued") return "Queued for processing";
+  return photo.mime?.startsWith("video/")
+    ? "Processing video…"
+    : "Processing image…";
+}
+
+async function watchPendingUploadCards(generation) {
+  try {
+    while (generation === viewGeneration) {
+      const pending = thumbnails.filter(
+        (photo) => photo.processingStatus && photo.processingStatus !== "failed",
+      );
+      if (!pending.length) return;
+
+      const completed = await Promise.all(
+        pending.map(async (photo) => {
+          try {
+            const result = await getVideoProcessingStatus(
+              currentGroup.id,
+              currentAlbum.id,
+              photo.id,
+            );
+            photo.processingStatus = result.status === "ready" ? null : result.status;
+            delete photo.statusCheckErrorLogged;
+            const card = view.querySelector(`.card[data-id="${photo.id}"]`);
+            const label = card?.querySelector(".processing-placeholder-status");
+            if (label && photo.processingStatus) {
+              label.textContent = processingLabel(photo);
+            }
+            return result.status === "ready";
+          } catch (error) {
+            const card = view.querySelector(`.card[data-id="${photo.id}"]`);
+            const label = card?.querySelector(".processing-placeholder-status");
+            if (label) label.textContent = "Status unavailable · still on server";
+            if (!photo.statusCheckErrorLogged) {
+              console.error(`Could not refresh processing status for photo ${photo.id}:`, error);
+              photo.statusCheckErrorLogged = true;
+            }
+            return false;
+          }
+        }),
+      );
+
+      if (generation !== viewGeneration) return;
+      if (completed.some(Boolean)) {
+        await showThumbnails(currentAlbum, currentGroup);
+        return;
+      }
+      await sleep(2500);
+    }
+  } finally {
+    pendingWatcherGenerations.delete(generation);
+  }
 }
 
 // ─── view mode ────────────────────────────────────────────────────────────────
@@ -304,6 +362,27 @@ async function addThumbnails() {
       pastObserved = el;
     }
 
+    if (p.processingStatus) {
+      el.classList.add("processing-placeholder");
+      el.setAttribute("aria-label", `${p.name}: ${processingLabel(p)}`);
+
+      const icon = document.createElement("div");
+      icon.className = "processing-placeholder-icon";
+      icon.textContent = p.mime?.startsWith("video/") ? "▶" : "◷";
+
+      const name = document.createElement("div");
+      name.className = "card-name";
+      name.textContent = p.name;
+
+      const status = document.createElement("div");
+      status.className = "processing-placeholder-status";
+      status.textContent = processingLabel(p);
+
+      el.append(icon, name, status);
+      view.appendChild(el);
+      continue;
+    }
+
     const img = document.createElement("img");
     img.src = thumbURL(p);
     img.draggable = false;
@@ -466,6 +545,14 @@ if (countEl) {
     el.appendChild(name);
     el.appendChild(meta);
     view.appendChild(el);
+  }
+
+  if (
+    thumbnails.some((photo) => photo.processingStatus && photo.processingStatus !== "failed") &&
+    !pendingWatcherGenerations.has(gen)
+  ) {
+    pendingWatcherGenerations.add(gen);
+    void watchPendingUploadCards(gen);
   }
 }
 
