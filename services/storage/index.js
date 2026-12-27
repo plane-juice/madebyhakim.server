@@ -1,7 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const root = path.resolve(__dirname, "../../storage");
+const root = path.resolve(__dirname, "../../../storage");
 
 function resolve(...segments) {
   const resolvedPath = path.resolve(root, ...segments);
