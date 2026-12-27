@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Home | 9 Tinombala</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="../logo.png" type="image/x-icon" />
+    <link rel="stylesheet" href="../styles.css" />
+
+    <style>
+      /* Color Constants */
+      :root {
+        --border-color: rgb(247, 241, 248);
+        --border-light: rgb(240, 235, 240);
+        --bg-light: rgb(250, 245, 250);
+        --border-size: 15px;
+      }
+* {
+  box-sizing: border-box;
+}
+      body {
+        overflow-x: clip;
+        width: 100vw;
+        position: relative;
+        background: rgb(30, 70, 49);
+        overflow-y: auto;
+        
+      }
+html, body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+      .wrapper {
+        position: relative;
+        padding: 60px;
+        overflow-x: clip;
+        width: 100%;
+
+      }
+
+      .icon {
+        position: absolute;
+        width: 40px;
+      }
+
+      .grid {
+                  margin-top:80px;
+                   margin-bottom:80px;
+        position: relative;
+        z-index: 3;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 150px 100px;
+        justify-content: center;
+      }
+
+      .tile {
+        position: relative;
+        width: 300px;
+        height: 300px;
+        flex-shrink: 0;
+      }
+
+      /* Image Container */
+      .tile-image-container {
+        position: relative;
+        transition:
+          margin 0.3s ease;
+  
+         width:250px;
+         height: 250px;
+       
+        display: block;
+        border: var(--border-size) solid var(--border-color);
+        overflow: hidden;
+      }
+
+      .tile-image-container:hover > *{
+        transform: scale(1.05);
+        
+      }
+.tile>*:hover {
+        margin-top: -10px;
+         margin-bottom: 10px;
+      }
+      .tile-image-container img {
+          transition: transform 0.3s ease;
+        width: 100%;
+        height: 100%;
+          object-fit: cover;
+      }
+
+      /* Text Content */
+      .tile-content {
+        position: relative;
+        transition: margin 0.3s ease;
+      }
+   
+      .tile-content h1 {
+        margin-top: -10px;
+        font-size: 1.3em;
+        font-family: RetroFloral;
+        font-weight: 400;
+        letter-spacing: 1px;
+        max-width: 270px;
+        margin-left: -10px;
+      }
+
+      .tile-content p {
+
+        font-size: 1em;
+        font-family: RetroFloral;
+        letter-spacing: 1px;
+        max-width: 270px;
+          margin-bottom: -10px;
+                    margin-left: -10px;
+      }
+
+      .tile-content {
+        border: var(--border-size) solid var(--border-color);
+        background: var(--bg-light);
+        padding: 10px;
+        
+      }
+
+      /* Number Badge */
+      .tile-number {
+        position: absolute;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 10px;
+        height: 10px;
+        border: var(--border-size) solid var(--border-light);
+        background: var(--bg-light);
+        transition:
+          margin 0.3s ease;
+      }
+
+      .tile-number h1 {
+
+        font-size: 1.3em;
+        font-family: RetroFloral;
+      }
+
+      .tile-number span {
+        font-size: 0.8em;
+      }
+
+      svg#lines {
+        z-index: 1;
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        pointer-events: none;
+        overflow: visible;
+      }
+    </style>
+  </head>
+
+  <body>
+    <header class="navbar">
+      <div class="nav-left">
+        <a href="../"><img src="../logo.png" alt="Logo" class="logo" /></a>
+      </div>
+      <div class="nav-center">
+        <a
+          href="#"
+          class="nav-link"
+          style="
+            color: rgb(255, 120, 70);
+            font-family: SportsWorld;
+            font-size: 180%;
+            font-weight: bold;
+            letter-spacing: 0.1rem;
+          "
+          >MEMORIES</a
+        >
+      </div>
+      <div class="nav-right">
+        <button class="menu-btn" id="menuBtn">☰</button>
+        <div class="dropdown" id="dropdown">
+          <a href="../">Home</a>
+          <a href="../finances">Finances</a>
+          <a href="../Students">Students</a>
+          <a href="">Memories</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrapper">
+      <div
+        style="
+          position: absolute;
+          top: 0px;
+          left: 0px;
+          width: 100%;
+          height: 100%;
+          pointer-events:none;
+        "
+        id="iconLayer"
+      ></div>
+      <svg id="lines"></svg>
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <script>
+      // ============================================
+      // DATA
+      // ============================================
+      const EVENTS = [
+        {
+          name: "First Day of Term 1",
+          src: "../heros/TERM1.png",
+          date: "15 July, 2025",
+        },
+        {
+          name: "Upacara Bendera by 9 Tinombala",
+          src: "../heros/heros1.jpeg",
+          date: "4 August, 2025",
+        },
+        {
+          name: "Online Learning",
+          src: "../heros/heros3.jpeg",
+          date: "1 - 4 September, 2025",
+        },
+        {
+          name: "Costume Day",
+          src: "./imgs/costumeday.png",
+          date: "10 September, 2025",
+        },
+        {
+          name: "Pemilihan Osis",
+          src: "./imgs/pemiluketos.png",
+          date: "25 September, 2025",
+        },
+        {
+          name: "First Day of Term 2",
+          src: "../heros/TERM2.png",
+          date: "13 October, 2025",
+        },
+        {
+          name: "Sumpah Pemuda",
+          src: "../heros/heros2.jpeg",
+          date: "28 October, 2025",
+        },
+        {
+          name: "Super Camp",
+          src: "./imgs/supercamp.png",
+          date: "3 November, 2025",
+        },
+        {
+          name: "Teacher's Day",
+          src: "../heros/heros5.jpeg",
+          date: "26 November, 2025",
+        },
+        {
+          name: "First Day of Term 3",
+          src: "../heros/TERM3.png",
+          date: "2 March, 2026",
+        },
+        {
+          name: "Ramadan Camp",
+          src: "../heros/heros6.jpeg",
+          date: "3 March, 2026",
+        },
+        {
+          name: "Wisuda Tahfidz",
+          src: "../heros/TERM3.png",
+          date: "9 May, 2026",
+        },
+      ];
+
+      // ============================================
+      // UTILITIES
+      // ============================================
+      const getRandomRotation = () => (Math.random() * 10 - 5).toFixed(2);
+      const getRandomOffset = (range = 60) =>
+        Math.floor(Math.random() * range - range / 2);
+
+      function getColumnCount() {
+        const tiles = Array.from(gridEl.children);
+        if (!tiles.length) return 1;
+        const firstTop = tiles[0].offsetTop;
+        return tiles.filter((t) => Math.abs(t.offsetTop - firstTop) < 10)
+          .length;
+      }
+
+      function reorderImageSnake(totalImages, cols) {
+        const result = [];
+        const rows = Math.ceil(totalImages / cols);
+
+        for (let row = 0; row < rows; row++) {
+          if (row % 2 === 0) {
+            // Left to right
+            for (
+              let col = 0;
+              col < cols && col < totalImages - row * cols;
+              col++
+            ) {
+              result.push(row * cols + col);
+            }
+          } else {
+            // Right to left
+            for (
+              let col = Math.min(cols, totalImages - row * cols) - 1;
+              col >= 0;
+              col--
+            ) {
+              result.push(row * cols + col);
+            }
+          }
+        }
+        return result;
+      }
+
+      // ============================================
+      // TILE CREATION
+      // ============================================
+      function createTile(imageSrc, title, date, index,yoffset=0) {
+        const tile = document.createElement("div");
+        tile.className = "tile";
+
+        // Random transformations
+        const imageRotation = getRandomRotation();
+        const imageOffsetX = getRandomOffset(100) + 25;
+        const imageOffsetY = getRandomOffset(20)+yoffset;
+
+        const contentRotation =
+          Number(imageRotation) + Number((Math.random() * 6 - 3).toFixed(2));
+        const contentOffsetX =
+          Number(imageOffsetX) + Number((Math.random() * 10 - 5).toFixed(2));
+        const contentOffsetY =
+          Number(imageOffsetY) + Number((Math.random() * 10 - 5).toFixed(2));
+
+        const numberRotation =
+          Number(imageRotation) + Number((Math.random() * 6 - 3).toFixed(2));
+        const numberOffsetX =
+          Number(imageOffsetX) + Number((Math.random() * 10 - 5).toFixed(2));
+        const numberOffsetY =
+          Number(imageOffsetY) + Number((Math.random() * 10 - 5).toFixed(2));
+
+        // Create image container
+        const imageContainer = document.createElement("div");
+        imageContainer.className = "tile-image-container";
+        imageContainer.style.transform = `translate(${imageOffsetX}px, ${imageOffsetY}px) rotate(${imageRotation}deg)`;
+
+        const img = document.createElement("img");
+        img.src = imageSrc;
+        img.alt = title;
+        imageContainer.appendChild(img);
+        tile.appendChild(imageContainer);
+
+        // Create content (title + date)
+        const contentDiv = document.createElement("div");
+        contentDiv.className = "tile-content";
+        contentDiv.innerHTML = `
+          <h1>${title}</h1>
+          <p>${date}</p>
+        `;
+
+        // Calculate centering after layout
+        requestAnimationFrame(() => {
+          const offsetX =
+            contentOffsetX - (contentDiv.offsetWidth - img.offsetWidth) / 2;
+          contentDiv.style.transform = `translate(${offsetX}px, ${contentOffsetY}px) rotate(${contentRotation}deg)`;
+        });
+
+        tile.appendChild(contentDiv);
+
+        // Create number badge
+        if (index !== -1) {
+          const numberDiv = document.createElement("div");
+          numberDiv.className = "tile-number";
+          numberDiv.innerHTML = `<h1><span>#</span>${index + 1}</h1>`;
+          numberDiv.style.transform = `rotate(${numberRotation}deg)`;
+          numberDiv.style.top = `${numberOffsetY - 10}px`;
+          numberDiv.style.left = `${numberOffsetX - 10}px`;
+          tile.appendChild(numberDiv);
+        }
+
+        return tile;
+      }
+
+      // ============================================
+      // SVG LINES
+      // ============================================
+      function getCenter(el) {
+        const rect = el.getBoundingClientRect();
+        const parentRect = wrapper.getBoundingClientRect();
+        return {
+          x: rect.left - parentRect.left + rect.width / 2,
+          y: rect.top - parentRect.top + rect.height / 2 ,
+        };
+      }
+
+      function createNoisyPath(points) {
+        if (points.length < 2) return "";
+        let pathData = `M ${points[0].x} ${points[0].y}`;
+
+        for (let i = 0; i < points.length - 1; i++) {
+          const startPoint = points[i];
+          const endPoint = points[i + 1];
+          const dx = endPoint.x - startPoint.x;
+          const dy = endPoint.y - startPoint.y;
+          const distance = Math.hypot(dx, dy);
+
+          if (distance === 0) continue;
+
+          const perpX = -dy / distance;
+          const perpY = dx / distance;
+          const segments = 10;
+          const amplitude = Math.min(distance * 0.12, 35);
+          const waveCount = 1.5 + Math.random() * 1.5;
+
+          for (let s = 1; s <= segments; s++) {
+            const t = s / segments;
+            const offset = Math.sin(t * Math.PI * waveCount) * amplitude;
+            pathData += ` L ${startPoint.x + dx * t + perpX * offset} ${startPoint.y + dy * t + perpY * offset}`;
+          }
+        }
+
+        return pathData;
+      }
+
+      function drawLines(order) {
+        svgEl.innerHTML = "";
+        svgEl.style.height = wrapper.scrollHeight + "px";
+
+        const tiles = gridEl.querySelectorAll(".tile");
+        const points = order.map((idx) => getCenter(tiles[idx].children[0]));
+
+        const path = document.createElementNS(
+          "http://www.w3.org/2000/svg",
+          "path",
+        );
+        path.setAttribute("d", createNoisyPath(points));
+        path.setAttribute("stroke", "black");
+        path.setAttribute("stroke-width", "4");
+        path.setAttribute("fill", "none");
+        path.setAttribute("stroke-dasharray", "15 10");
+
+        svgEl.appendChild(path);
+      }
+
+      // ============================================
+      // BACKGROUND ICONS
+      // ============================================
+function createBackgroundIcons() {
+  const iconLayer = document.getElementById("iconLayer");
+  iconLayer.innerHTML = "";
+
+  const cellSize = 100;
+  const cols = Math.floor(wrapper.offsetWidth / cellSize);
+  const rows = Math.floor(
+    (wrapper.offsetHeight +
+      parseFloat(getComputedStyle(wrapper).marginBottom)) / cellSize
+  );
+
+  // stores previous icon types
+  const grid = [];
+
+  for (let y = 0; y < rows; y++) {
+    grid[y] = [];
+
+    for (let x = 0; x < cols; x++) {
+
+      let type;
+
+      do {
+        type = Math.ceil(Math.random() * 4);
+      } while (
+        type === grid[y]?.[x - 1] || // left
+        type === grid[y - 1]?.[x]    // top
+      );
+
+      grid[y][x] = type;
+
+      const icon = document.createElement("img");
+      icon.src = `./icons/${type}.png`;
+      icon.className = "icon";
+
+      icon.style.left =
+        `${(x + Math.random() * 0.4 + 0.3) * cellSize}px`;
+
+      icon.style.top =
+        `${(y + Math.random() * 0.4 + 0.3) * cellSize}px`;
+
+      const size = cellSize * (Math.random() * 0.3 + 0.3);
+
+      icon.style.width = `${size}px`;
+      icon.style.height = `${size}px`;
+      icon.style.filter = "invert(1) sepia(1) saturate(400%)";
+      icon.style.opacity = "0.3";
+
+      iconLayer.appendChild(icon);
+    }
+  }
+}
+
+      // ============================================
+      // BUILD GRID
+      // ============================================
+      function build() {
+        gridEl.innerHTML = "";
+
+        // Create placeholder tiles to measure column count
+        for (let i = 0; i < EVENTS.length; i++) {
+          const placeholder = document.createElement("div");
+          placeholder.className = "tile";
+          gridEl.appendChild(placeholder);
+        }
+
+        requestAnimationFrame(() => {
+          const cols = getColumnCount();
+          gridEl.innerHTML = "";
+
+          // Render tiles in snake order
+          const order = reorderImageSnake(EVENTS.length, cols);
+          order.forEach((idx) => {
+            const tile = createTile(
+              EVENTS[idx].src,
+              EVENTS[idx].name,
+              EVENTS[idx].date,
+              idx,
+              ((Math.floor(idx/cols)*(cols-1))+(idx%cols))*20
+            );
+            gridEl.appendChild(tile);
+          });
+          wrapper.style.marginBottom=60+((Math.floor((EVENTS.length-1)/cols)*(cols-1))+((EVENTS.length-1)%cols))*20 +"px"
+          requestAnimationFrame(() => {
+            createBackgroundIcons();
+            requestAnimationFrame(() => drawLines(order));
+          });
+        });
+      }
+
+      // ============================================
+      // DOM ELEMENTS & INIT
+      // ============================================
+      const gridEl = document.getElementById("grid");
+      const svgEl = document.getElementById("lines");
+      const wrapper = document.querySelector(".wrapper");
+
+      build();
+
+      // Debounced resize handler
+      let resizeTimer;
+      let lastWidth = window.innerWidth;
+
+      window.addEventListener("resize", () => {
+        const newWidth = window.innerWidth;
+        if (newWidth === lastWidth) return;
+
+        lastWidth = newWidth;
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(build, 150);
+      });
+
+      // Load student list for footer
+      (async () => {
+        try {
+          const res = await fetch("../biodata/student-list.json");
+          const list = await res.json();
+          const footerLinks = document.getElementById("footer-links");
+          if (footerLinks) {
+            footerLinks.innerHTML = list
+              .map((s) => `<a href="../biodata/#${s.slug}">${s.name}</a>`)
+              .join(" · ");
+          }
+        } catch (error) {
+          console.error("Could not load student list:", error);
+        }
+      })();
+      (function initNav() {
+  const menuBtn  = document.getElementById("menuBtn");
+  const dropdown = document.getElementById("dropdown");
+ 
+  menuBtn.addEventListener("click", () => {
+    dropdown.style.display = dropdown.style.display === "flex" ? "none" : "flex";
+  });
+ 
+  document.addEventListener("click", e => {
+    if (!menuBtn.contains(e.target) && !dropdown.contains(e.target)) {
+      dropdown.style.display = "none";
+    }
+  });
+})();
+ const navbar = document.querySelector(".navbar");
+
+window.addEventListener("scroll", () => {
+  if (window.scrollY > 50) {
+    navbar.classList.add("shrink");
+  } else {
+    navbar.classList.remove("shrink");
+  }
+});
+    </script>
+    <footer class="site-footer">
+      <div class="footer-top">
+        <img src="../logo.png" alt="Tinombala Logo" class="footer-logo" />
+        <h2>Organization of Tinombala</h2>
+      </div>
+
+      <div class="footer-main">
+        <div class="footer-left">
+          <p>
+            9 Tinombala <br />
+            Budi Mulia Dua Bintaro<br />
+            Jl. Raya Jombang, Ciputat <br />
+            Kota Tangerang Selatan, Indonesia
+          </p>
+          <p class="footer-motto">
+            "Tinombala Ita Mosintuvu" <br />
+            A local expression from Mount Tinombala, Sulawesi
+          </p>
+        </div>
+
+        <div class="footer-right">
+          <h1>Dedicated to the wonderful students of 9 Tinombala</h1>
+          <br />
+          <p id="footer-links">Loading...</p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>© tinombala.online</p>
+      </div>
+    </footer>
+  </body>
+</html>

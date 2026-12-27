@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Scramjet Proxy</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        background: #0f172a;
+        color: #f8fafc;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        background: #1e293b;
+        border-bottom: 1px solid #334155;
+      }
+      button {
+        background: #334155;
+        color: #f8fafc;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      button:hover {
+        background: #475569;
+      }
+      form {
+        display: flex;
+        flex: 1;
+        gap: 8px;
+      }
+      input {
+        flex: 1;
+        padding: 8px 14px;
+        border-radius: 6px;
+        border: 1px solid #475569;
+        background: #0f172a;
+        color: #f8fafc;
+        font-size: 14px;
+        outline: none;
+      }
+      input:focus {
+        border-color: #38bdf8;
+      }
+      #status {
+        font-size: 12px;
+        color: #94a3b8;
+      }
+      iframe {
+        flex: 1;
+        width: 100%;
+        border: none;
+        background: #ffffff;
+      }
+      .hidden {
+        display: none;
+      }
+    </style>
+
+    <!-- Load BareMux and Scramjet scripts exposed by your Node.js server -->
+    <script src="/baremux/index.js"></script>
+    <script src="/scram/scramjet.all.js"></script>
+  </head>
+  <body>
+    <header>
+      <button id="back-btn" title="Back">←</button>
+      <button id="forward-btn" title="Forward">→</button>
+      <button id="reload-btn" title="Reload">↻</button>
+
+      <form id="proxy-form">
+        <input
+          id="url-input"
+          type="text"
+          placeholder="Enter a URL or search query (e.g. example.com)..."
+          autocomplete="off"
+          required
+        />
+        <button type="submit">Go</button>
+      </form>
+
+      <span id="status">Initializing...</span>
+    </header>
+
+    <iframe id="proxy-frame" class="hidden"></iframe>
+
+    <script>
+      const form = document.getElementById("proxy-form");
+      const input = document.getElementById("url-input");
+      const frame = document.getElementById("proxy-frame");
+      const statusEl = document.getElementById("status");
+
+      // 1. Initialize the Scramjet Controller
+      const { ScramjetController } = $scramjetLoadController();
+      const scramjet = new ScramjetController({
+        files: {
+          wasm: "/scram/scramjet.wasm.wasm",
+          all: "/scram/scramjet.all.js",
+          sync: "/scram/scramjet.sync.js",
+        },
+      });
+
+      // Helper to normalize raw user input into a valid URL or search query
+      function formatInput(raw) {
+        const trimmed = raw.trim();
+        if (/^https?:\/\//i.test(trimmed)) return trimmed;
+        if (trimmed.includes(".") && !trimmed.includes(" ")) {
+          return "https://" + trimmed;
+        }
+        return "https://duckduckgo.com" + "/?q=" + encodeURIComponent(trimmed);
+      }
+
+      async function initProxy() {
+        try {
+          await scramjet.init();
+
+          const reg = await navigator.serviceWorker.register("/sw.js", {
+            scope: "/",
+          });
+          await navigator.serviceWorker.ready;
+
+          // Wait for clients.claim() to actually attach the worker to this page
+          if (!navigator.serviceWorker.controller) {
+            await new Promise((resolve) => {
+              navigator.serviceWorker.addEventListener(
+                "controllerchange",
+                resolve,
+                { once: true },
+              );
+            });
+          }
+
+          const connection = new BareMux.BareMuxConnection(
+            "/baremux/worker.js",
+          );
+          const wispUrl =
+            (location.protocol === "https:" ? "wss://" : "ws://") +
+            location.host +
+            "/wisp/";
+
+          await connection.setTransport("/epoxy/index.mjs", [
+            { wisp: wispUrl },
+          ]);
+          statusEl.textContent = "Ready";
+        } catch (err) {
+          console.error("Scramjet init failed:", err);
+          statusEl.textContent = "Error (check console)";
+        }
+      }
+
+      // Handle URL submission
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const targetUrl = formatInput(input.value);
+        frame.classList.remove("hidden");
+        frame.src = scramjet.encodeUrl(targetUrl);
+      });
+
+      // Basic navigation controls
+      document.getElementById("back-btn").addEventListener("click", () => {
+        frame.contentWindow?.history.back();
+      });
+      document.getElementById("forward-btn").addEventListener("click", () => {
+        frame.contentWindow?.history.forward();
+      });
+      document.getElementById("reload-btn").addEventListener("click", () => {
+        frame.contentWindow?.location.reload();
+      });
+
+      initProxy();
+    </script>
+  </body>
+</html>

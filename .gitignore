@@ -2,7 +2,7 @@
 node_modules/
 package-lock.json
 # Storage
-storage/
+/storage/
 
 # Environment variables
 .env

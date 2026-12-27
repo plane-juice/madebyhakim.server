@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Open Field Morse Telegraph</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --sky-top: #223c5c;
+      --sky-bottom: #557d9e;
+      --field-grass: #78a85f;
+      --wood-dark: #19120b;
+      --parchment: #f4ebd0;
+      --accent-yellow: #f2c14e;
+      --accent-green: #68bb59;
+      --accent-red: #d9534f;
+      --text-color: #f4ebd0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    body {
+      background: linear-gradient(to bottom, var(--sky-top) 0%, var(--sky-bottom) 50%, var(--field-grass) 50%, var(--field-grass) 100%);
+      color: var(--text-color);
+      font-family: 'Press Start 2P', monospace;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background-color: rgba(25, 18, 11, 0.85);
+      border: 3px solid var(--parchment);
+      padding: 12px 16px;
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
+      z-index: 10;
+    }
+
+    .station-title {
+      font-size: 10px;
+      color: var(--accent-yellow);
+      text-shadow: 2px 2px var(--wood-dark);
+    }
+
+    .mode-tabs {
+      display: flex;
+      gap: 6px;
+    }
+
+    .pixel-btn {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      padding: 8px 10px;
+      background-color: var(--wood-dark);
+      color: var(--parchment);
+      border: 2px solid var(--parchment);
+      box-shadow: 2px 2px 0 rgba(0,0,0,0.6);
+      cursor: pointer;
+      transition: transform 0.05s;
+    }
+
+    .pixel-btn:hover {
+      background-color: #3d2d1e;
+    }
+
+    .pixel-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .pixel-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0 0 0 rgba(0,0,0,0.6);
+    }
+
+    .pixel-btn.active {
+      background-color: var(--accent-yellow);
+      color: var(--wood-dark);
+      border-color: var(--wood-dark);
+    }
+
+    .center-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+    }
+
+    .light-output {
+      display: none;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .light-output.visible {
+      display: flex;
+    }
+
+    .manual-angle-control {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+      background-color: rgba(25, 18, 11, 0.85);
+      border: 2px solid var(--parchment);
+      font-size: 8px;
+    }
+
+    .manual-angle-control input {
+      writing-mode: vertical-lr;
+      direction: rtl;
+      width: 24px;
+      height: 150px;
+    }
+
+    .manual-signal-pad {
+      min-width: 180px;
+      min-height: 56px;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .manual-signal-pad[hidden],
+    .manual-angle-control[hidden],
+    .quiz-panel[hidden] {
+      display: none;
+    }
+
+    .stage-notice {
+      background-color: rgba(25, 18, 11, 0.8);
+      border: 2px dashed var(--parchment);
+      padding: 14px 20px;
+      font-size: 8px;
+      text-align: center;
+      line-height: 1.8;
+      box-shadow: 4px 4px 0 rgba(0,0,0,0.5);
+    }
+
+    .stage-notice.signal-active {
+      border-color: var(--accent-yellow);
+      color: var(--accent-yellow);
+    }
+
+    .light-settings {
+      display: none;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 8px;
+      color: var(--parchment);
+    }
+
+    .light-settings.visible {
+      display: flex;
+    }
+
+    .light-setting {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Sub-options for Sound Mode (Hidden by default until Sound is selected) */
+    .sound-sub-controls {
+      display: none;
+      gap: 8px;
+      background-color: rgba(25, 18, 11, 0.85);
+      padding: 8px 12px;
+      border: 2px solid var(--parchment);
+    }
+
+    .sound-sub-controls.visible {
+      display: flex;
+    }
+
+    .control-deck {
+      background-color: rgba(25, 18, 11, 0.9);
+      border: 3px solid var(--parchment);
+      padding: 12px;
+      box-shadow: 4px 4px 0 rgba(0,0,0,0.5);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 10;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .input-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .input-group label {
+      font-size: 8px;
+      color: var(--accent-yellow);
+    }
+
+    .morse-preview {
+      font-size: 8px;
+      color: var(--parchment);
+      opacity: 0.85;
+    }
+
+    .pixel-textarea {
+      width: 100%;
+      height: 50px;
+      background-color: var(--wood-dark);
+      color: var(--accent-green);
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      padding: 8px;
+      border: 2px solid var(--parchment);
+      resize: none;
+      outline: none;
+      line-height: 1.4;
+    }
+
+    .pixel-textarea::placeholder {
+      color: #554433;
+    }
+
+    .action-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .playback-controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-play {
+      background-color: var(--accent-green);
+      color: var(--wood-dark);
+    }
+
+    .btn-stop {
+      background-color: var(--accent-red);
+      color: var(--parchment);
+    }
+
+    .speed-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 8px;
+      color: var(--parchment);
+    }
+
+    .quiz-controls,
+    .quiz-answer-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .quiz-controls label,
+    .quiz-panel,
+    .quiz-score,
+    .quiz-feedback,
+    .manual-morse-output {
+      font-size: 8px;
+      line-height: 1.8;
+    }
+
+    .quiz-controls select,
+    .quiz-answer {
+      min-height: 30px;
+      padding: 6px;
+      border: 2px solid var(--parchment);
+      background: var(--wood-dark);
+      color: var(--parchment);
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+    }
+
+    .quiz-answer {
+      min-width: 220px;
+    }
+
+    .quiz-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quiz-feedback {
+      color: var(--accent-yellow);
+    }
+
+    .control-deck.quiz-active .input-group,
+    .control-deck.quiz-active .playback-controls {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Top Bar -->
+  <header class="top-bar">
+    <div class="station-title">🌿 OPEN FIELD MORSE</div>
+    <nav class="mode-tabs">
+      <button class="pixel-btn active" data-mode="light">LIGHT</button>
+      <button class="pixel-btn" type="button" disabled>FLAG (TO BE ADDED)</button>
+      <button class="pixel-btn" data-mode="sound">SOUND</button>
+    </nav>
+  </header>
+
+  <!-- Center Stage -->
+  <main class="center-stage" id="center-stage">
+    <div class="stage-notice" id="stage-notice">
+      [ LIGHT FIELD ACTIVE ]<br>TYPE A MESSAGE & PRESS TRANSMIT
+    </div>
+
+    <div class="light-output visible" id="light-output">
+      <div id="heliograph-canvas"></div>
+      <div class="manual-angle-control" id="manual-light-control" hidden>
+        <label for="manual-light-angle">SIGNAL ANGLE: <span id="manual-light-angle-display">90</span>°</label>
+        <input type="range" id="manual-light-angle" min="30" max="90" value="90" orient="vertical">
+        <span>90° = OFF</span>
+      </div>
+    </div>
+
+    <!-- Sound Type Selector (Only shows in SOUND mode) -->
+    <div class="sound-sub-controls" id="sound-sub-controls">
+      <button class="pixel-btn active" data-sound="buzzer">ELECTRIC</button>
+      <button class="pixel-btn" data-sound="hardWhistle">HARD WHISTLE</button>
+    </div>
+
+    <button class="pixel-btn manual-signal-pad" id="manual-signal-pad" type="button" hidden>HOLD TO SIGNAL<br>SPACEBAR</button>
+  </main>
+
+  <!-- Floating Bottom Deck -->
+  <section class="control-deck" id="control-deck">
+    <div class="input-group">
+      <div class="input-row">
+        <label for="message-input">TRANSMISSION MESSAGE:</label>
+        <span class="morse-preview" id="morse-preview">MORSE: -- --- .-. ... .</span>
+      </div>
+      <textarea 
+        id="message-input" 
+        class="pixel-textarea" 
+        placeholder="TYPE MESSAGE HERE..."
+      ></textarea>
+    </div>
+
+    <div class="light-settings visible" id="light-settings">
+      <div class="light-setting">
+        <label for="mirror-height-range">MAX LIGHT ANGLE: <span id="mirror-height-display">70</span>°</label>
+        <input type="range" id="mirror-height-range" min="30" max="90" value="70">
+      </div>
+      <div class="light-setting">
+        <label for="light-intensity-range">LIGHT BRIGHTNESS: <span id="light-intensity-display">70</span>%</label>
+        <input type="range" id="light-intensity-range" min="10" max="100" value="70">
+      </div>
+      <div class="light-setting">
+        <label for="light-spread-range">BEAM SPREAD: <span id="light-spread-display">55</span>%</label>
+        <input type="range" id="light-spread-range" min="20" max="100" value="55">
+      </div>
+    </div>
+
+    <div class="quiz-controls" id="quiz-controls">
+      <label for="quiz-direction">TEST:</label>
+      <select id="quiz-direction">
+        <option value="decode">MORSE TO WORD</option>
+        <option value="encode">WORD TO MORSE</option>
+      </select>
+      <label for="quiz-format">FORMAT:</label>
+      <select id="quiz-format">
+        <option value="signal">SIGNAL</option>
+        <option value="text">DOTS &amp; DASHES</option>
+      </select>
+      <button class="pixel-btn" id="quiz-toggle" type="button">START TEST</button>
+      <span class="quiz-score" id="quiz-score">SCORE: 0 / 0</span>
+      <span class="quiz-retries" id="quiz-retries">RETRIES: 0</span>
+    </div>
+
+    <div class="quiz-panel" id="quiz-panel" hidden>
+      <p id="quiz-prompt"></p>
+      <p class="manual-morse-output" id="manual-morse-output"></p>
+      <div class="quiz-answer-controls">
+        <input class="quiz-answer" id="quiz-answer" type="text" autocomplete="off" aria-label="Quiz answer">
+        <button class="pixel-btn" id="quiz-retry" type="button" hidden>RETRY</button>
+        <button class="pixel-btn btn-stop" id="quiz-stop" type="button" hidden>■ STOP SIGNAL</button>
+        <button class="pixel-btn" id="quiz-check" type="button">CHECK</button>
+        <button class="pixel-btn" id="quiz-next" type="button" hidden>NEXT QUESTION</button>
+      </div>
+      <p class="quiz-feedback" id="quiz-feedback" aria-live="polite"></p>
+    </div>
+
+    <div class="action-bar">
+      <div class="playback-controls">
+        <button class="pixel-btn btn-play" id="btn-run">▶ TRANSMIT</button>
+        <button class="pixel-btn btn-stop" id="btn-stop">■ HALT</button>
+      </div>
+
+      <div class="speed-control">
+        <label for="speed-range">SPEED: <span id="wpm-display">12</span> WPM</label>
+        <input type="range" id="speed-range" min="5" max="25" value="12">
+      </div>
+    </div>
+  </section>
+
+  <script src="morse-code.js"></script>
+  <script src="morse-timing.js"></script>
+  <script src="assets/english-words.js"></script>
+  <script src="animations/light.js"></script>
+  <script src="animations/buzzer.js"></script>
+  <script src="animations/whistle.js"></script>
+  <script src="activation/mode-selector.js"></script>
+  <script src="activation/range-control.js"></script>
+  <script src="activation/transmit-button.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>

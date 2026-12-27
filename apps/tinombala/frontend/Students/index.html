@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Students | 9 Tinombala</title>
+<link rel="icon" href="../logo.png" type="image/x-icon">
+<link rel="stylesheet" href="../styles.css">
+<style>
+.students-hero {
+  background: rgb(80, 120, 90);
+  padding: 48px 40px 40px;
+  text-align: center;
+}
+
+.students-hero h1 {
+  font-family: SportsWorld;
+  font-size: calc(2vw + 1.4rem);
+  color: rgb(255, 120, 70);
+  letter-spacing: 0.12rem;
+  margin-bottom: 8px;
+  font-size: 1.5em;
+}
+
+.students-hero p {
+  color: rgba(255, 120, 70, 0.6);
+  font-size: 0.95rem;
+}
+
+.students-main {
+  background: rgb(80, 120, 90);
+  padding: 0 40px 60px;
+  min-height: 60vh;
+}
+
+.student-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 20px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.student-card {
+  background: #1e3d2f;
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+  display: block;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.student-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.3);
+}
+
+.student-card-photo {
+  width: 100%;
+  aspect-ratio: 3/4;
+  object-fit: cover;
+  object-position: top;
+  display: block;
+  background: rgb(40, 70, 50);
+}
+
+.student-card-photo.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+  color: rgba(255,120,70,0.3);
+  background: rgb(30, 61, 43);
+}
+
+.student-card-info {
+  padding: 12px 14px 14px;
+  border-top: 1px solid rgba(255,120,70,0.15);
+}
+
+.student-card-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: rgb(255, 120, 70);
+  line-height: 1.3;
+  margin-bottom: 3px;
+}
+
+.student-card-subtitle {
+  font-size: 0.72rem;
+  color: rgba(255,120,70,0.5);
+  line-height: 1.3;
+}
+
+.loading-state {
+  text-align: center;
+  color: rgba(255,120,70,0.5);
+  padding: 80px 0;
+  font-size: 0.95rem;
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 500px) {
+  .student-grid {
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 14px;
+  }
+  .students-main { padding: 0 16px 48px; }
+  .students-hero { padding: 36px 16px 28px; }
+}
+</style>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="nav-left">
+    <a href="../"><img src="../logo.png" alt="Logo" class="logo" /></a>
+  </div>
+  <div class="nav-center">
+    <a href="#" class="nav-link" style="color:rgb(255,120,70);font-family:SportsWorld;font-size:180%;font-weight:bold;letter-spacing:0.1rem;">STUDENTS</a>
+  </div>
+  <div class="nav-right">
+    <button class="menu-btn" id="menuBtn">☰</button>
+    <div class="dropdown" id="dropdown">
+      <a href="../">Home</a>
+      <a href="../finances">Finances</a>
+      <a href="../Students">Students</a>
+       <a href="../memories">Memories</a>
+    </div>
+  </div>
+</header>
+
+<section class="students-hero">
+  <h1>9 TINOMBALA</h1>
+  <p id="student-count">Loading students…</p>
+</section>
+
+<main class="students-main">
+  <div class="student-grid" id="student-grid">
+    <div class="loading-state">Loading…</div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-top">
+    <img src="../logo.png" alt="Tinombala Logo" class="footer-logo">
+    <h2>Organization of Tinombala</h2>
+  </div>
+  <div class="footer-main">
+    <div class="footer-left">
+      <p>9 Tinombala <br>Budi Mulia Dua Bintaro<br>Jl. Raya Jombang, Ciputat <br>Kota Tangerang Selatan, Indonesia</p>
+      <p class="footer-motto">"Tinombala Ita Mosintuvu" <br>A local expression from Mount Tinombala, Sulawesi</p>
+    </div>
+    <div class="footer-right">
+      <h1>Dedicated to the wonderful students of 9 Tinombala</h1><br>
+      <p id="footer-links"></p>
+    </div>
+  </div>
+  <div class="footer-bottom"><p>© tinombala.online</p></div>
+</footer>
+
+<script>
+(async () => {
+  // Nav
+  const menuBtn  = document.getElementById("menuBtn");
+  const dropdown = document.getElementById("dropdown");
+  menuBtn.addEventListener("click", () => {
+    dropdown.style.display = dropdown.style.display === "flex" ? "none" : "flex";
+  });
+  document.addEventListener("click", e => {
+    if (!menuBtn.contains(e.target) && !dropdown.contains(e.target))
+      dropdown.style.display = "none";
+  });
+
+  // Load student list
+  let list;
+  try {
+    const res = await fetch("../biodata/student-list.json");
+    list = await res.json();
+  } catch {
+    document.getElementById("student-grid").innerHTML =
+      `<div class="loading-state">Could not load student list.</div>`;
+    return;
+  }
+
+  // Footer links
+  document.getElementById("footer-links").innerHTML =
+    list.map(s => `<a href="../biodata/#${s.slug}">${s.name}</a>`).join(" · ");
+
+  // Student count
+  document.getElementById("student-count").textContent =
+    `${list.length} students`;
+
+  // Render cards
+  const grid = document.getElementById("student-grid");
+  grid.innerHTML = list.map(s => `
+    <a class="student-card" href="../biodata/#${s.slug}">
+      <img
+        class="student-card-photo"
+        src="../biodata/Students/${s.slug}/profile.png"
+        alt="${s.name}"
+        onerror="this.onerror=null; this.src='placeholder.jpg';"
+      >
+      <div class="student-card-info">
+        <div class="student-card-name">${s.name}</div>
+        <div class="student-card-subtitle">${s.subtitle ?? ""}</div>
+      </div>
+    </a>
+  `).join("");
+})();
+ const navbar = document.querySelector(".navbar");
+
+window.addEventListener("scroll", () => {
+  if (window.scrollY > 50) {
+    navbar.classList.add("shrink");
+  } else {
+    navbar.classList.remove("shrink");
+  }
+});
+</script>
+</body>
+</html>

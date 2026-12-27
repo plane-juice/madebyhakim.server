@@ -1,0 +1,34 @@
+Word-list source
+================
+
+The bundled quiz words are a mechanically filtered subset of the official
+SCOWL/English Speller Database (ESDB) U.S. Hunspell dictionary, release
+2026.02.25:
+
+https://github.com/en-wl/wordlist/releases/download/rel-2026.02.25/hunspell-en_US-2026.02.25.zip
+
+The list was generated from the dictionary entries by keeping lowercase ASCII
+words of 3 to 8 letters. The source words were not manually reviewed.
+SCOWL/ESDB does not promise that its word list is swear-free.
+
+Copyright 2000-2026 by Kevin Atkinson
+
+Permission to use, copy, modify, distribute, and sell any part of the English
+Speller Database (ESDB, previously known as SCOWLv2), or word lists
+created from it, is hereby granted without fee, provided that the above
+copyright notice appears in all copies and that both the above copyright
+notice and this notice appear in supporting documentation. Kevin Atkinson
+makes no representations about the suitability of this database for any
+purpose. It is provided "as is" without express or implied warranty.
+
+ESDB is derived from many sources, most of which are in the Public Domain.
+Data from the Corpus of Contemporary American English (COCA) was also used.
+
+All data from COCA comes from 3-gram data that is not freely available;
+however, the usage is within the rights given by the NDA that was signed when
+purchasing the data. Data from COCA is also used in such a way that a
+separate COCA license is not required as long as this notice is preserved.
+
+The upstream Copyright file states that for a plain word list created from
+ESDB that does not include Australian English, the notice above is sufficient.
+The bundled subset is derived from the en_US dictionary.
