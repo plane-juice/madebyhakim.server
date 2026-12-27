@@ -3,6 +3,7 @@ const { createRequire } = require("module");
 const requireFromRouter = createRequire(
   path.resolve(__dirname, "../../router/package.json"),
 );
+const http = require("http");
 const axios = requireFromRouter("axios");
 const WebSocket = requireFromRouter("ws");
 module.exports = (express) => {
