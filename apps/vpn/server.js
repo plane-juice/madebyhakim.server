@@ -12,7 +12,7 @@ module.exports = (express) => {
   router.use(express.static(path.join(__dirname, "public")));
 
   const PROXY_DOMAIN = "vpn." + process.env.WEBSITE_DOMAIN;
-  console.log("[VPN] Proxy domain:", PROXY_DOMAIN);
+
   // Skrip Proteksi Tambahan: Menghapus kemampuan website target mendaftarkan Service Worker mereka sendiri
   const INJECTED_SCRIPT = `
   <script>
@@ -56,7 +56,9 @@ module.exports = (express) => {
     const targetUrl =
       req.params.splat +
       (req.url.includes("?") ? req.url.substring(req.url.indexOf("?")) : "");
-
+    console.log("[VPN] Request received:", req.originalUrl);
+    console.log("[VPN] Params:", req.params);
+    console.log("[VPN] Host:", req.hostname);
     if (!targetUrl.startsWith("http://") && !targetUrl.startsWith("https://")) {
       return res.status(400).send("URL tidak valid:" + targetUrl.toString());
     }
