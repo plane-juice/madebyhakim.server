@@ -1,8 +1,7 @@
 const axios = require("axios");
 const WebSocket = require("ws");
+const path = require("path");
 module.exports = (express) => {
-  const path = require("path");
-
   app.use(express.static(path.join(__dirname, "public")));
 
   const PROXY_DOMAIN = "vpn." + process.env.WEBSITE_DOMAIN;
