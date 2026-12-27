@@ -6,7 +6,8 @@ const requireFromRouter = createRequire(
 const axios = requireFromRouter("axios");
 const WebSocket = requireFromRouter("ws");
 module.exports = (express) => {
-  app.use(express.static(path.join(__dirname, "public")));
+  const router = express.Router();
+  router.use(express.static(path.join(__dirname, "public")));
 
   const PROXY_DOMAIN = "vpn." + process.env.WEBSITE_DOMAIN;
 
@@ -49,7 +50,7 @@ module.exports = (express) => {
 </script>
 `;
 
-  app.all("/proxy-gateway/*", async (req, res) => {
+  router.all("/proxy-gateway/*", async (req, res) => {
     let targetUrl =
       req.params[0] +
       (req.url.includes("?") ? req.url.substring(req.url.indexOf("?")) : "");
