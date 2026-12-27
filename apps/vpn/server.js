@@ -7,6 +7,7 @@ const axios = requireFromRouter("axios");
 const WebSocket = requireFromRouter("ws");
 module.exports = (express) => {
   const router = express.Router();
+  const server = http.createServer(router);
   router.use(express.static(path.join(__dirname, "public")));
 
   const PROXY_DOMAIN = "vpn." + process.env.WEBSITE_DOMAIN;
