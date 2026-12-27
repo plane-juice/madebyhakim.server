@@ -130,11 +130,22 @@
         try {
           await scramjet.init();
 
-          // 2. Register the Service Worker
-          await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+          const reg = await navigator.serviceWorker.register("/sw.js", {
+            scope: "/",
+          });
           await navigator.serviceWorker.ready;
 
-          // 3. Connect BareMux to your backend Wisp WebSocket route
+          // Wait for clients.claim() to actually attach the worker to this page
+          if (!navigator.serviceWorker.controller) {
+            await new Promise((resolve) => {
+              navigator.serviceWorker.addEventListener(
+                "controllerchange",
+                resolve,
+                { once: true },
+              );
+            });
+          }
+
           const connection = new BareMux.BareMuxConnection(
             "/baremux/worker.js",
           );
@@ -146,7 +157,6 @@
           await connection.setTransport("/epoxy/index.mjs", [
             { wisp: wispUrl },
           ]);
-
           statusEl.textContent = "Ready";
         } catch (err) {
           console.error("Scramjet init failed:", err);

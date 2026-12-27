@@ -2,6 +2,7 @@ const express = require("express");
 const cookieParser = require("cookie-parser");
 const fs = require("fs");
 const path = require("path");
+const wisp = require("@mercuryworkshop/wisp-js/server");
 const {
   assertWebsiteDomainConfigured,
   normalizeDomain,
@@ -66,16 +67,11 @@ server.locals.services = services;
 server.use(express.json({ limit: "2mb" }));
 server.use(express.urlencoded({ extended: false }));
 server.use(cookieParser());
-server.use(
-  "/404-assets",
-  express.static(path.join(__dirname, "404")),
-);
+server.use("/404-assets", express.static(path.join(__dirname, "404")));
 
 server.use((req, res, next) => {
   const hostname = normalizeDomain(req.hostname);
-  const app = hostname === domain
-    ? wwwRouter
-    : applications.get(hostname);
+  const app = hostname === domain ? wwwRouter : applications.get(hostname);
 
   if (!app) return next();
   if (hostname === `api.${domain}`) {
@@ -113,7 +109,16 @@ if (require.main === module) {
     throw new Error("PORT must be a valid TCP port.");
   }
 
-  server.listen(port, () => {
+  const httpServer = server.listen(port, () => {
     console.log(`Host router listening on port ${port}`);
+  });
+
+  httpServer.on("upgrade", (req, socket, head) => {
+    const hostname = normalizeDomain(req.headers.host?.split(":")[0] || "");
+    if (hostname === `vpn.${domain}` && req.url?.endsWith("/wisp/")) {
+      wisp.server.routeRequest(req, socket, head);
+    } else {
+      socket.destroy();
+    }
   });
 }

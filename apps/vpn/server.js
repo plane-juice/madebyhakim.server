@@ -4,11 +4,10 @@ const requireFromRouter = createRequire(
   path.resolve(__dirname, "../../router/package.json"),
 );
 
-const { createServer } = requireFromRouter("node:http");
 const { scramjetPath } = requireFromRouter("@mercuryworkshop/scramjet/path");
 const { baremuxPath } = requireFromRouter("@mercuryworkshop/bare-mux/node");
 const { epoxyPath } = requireFromRouter("@mercuryworkshop/epoxy-transport");
-const wisp = requireFromRouter("@mercuryworkshop/wisp-js/server");
+
 module.exports = (express) => {
   const router = express.Router();
 
@@ -21,13 +20,5 @@ module.exports = (express) => {
   router.use("/baremux/", express.static(baremuxPath));
   router.use("/epoxy/", express.static(epoxyPath));
 
-  const server = createServer(router);
-  server.on("upgrade", (req, socket, head) => {
-    if (req.url.endsWith("/wisp/")) {
-      wisp.server.routeRequest(req, socket, head);
-    } else {
-      socket.end();
-    }
-  });
   return router;
 };
