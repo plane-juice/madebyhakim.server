@@ -123,7 +123,7 @@
         if (trimmed.includes(".") && !trimmed.includes(" ")) {
           return "https://" + trimmed;
         }
-        return "https://duckduckgo.com" + encodeURIComponent(trimmed);
+        return "https://duckduckgo.com" + "/q=" + encodeURIComponent(trimmed);
       }
 
       async function initProxy() {
