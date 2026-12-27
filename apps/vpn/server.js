@@ -50,9 +50,9 @@ module.exports = (express) => {
 </script>
 `;
 
-  router.all("/proxy-gateway/*", async (req, res) => {
-    let targetUrl =
-      req.params[0] +
+  router.all("/proxy-gateway/{*splat}", async (req, res) => {
+    const targetUrl =
+      req.params.splat +
       (req.url.includes("?") ? req.url.substring(req.url.indexOf("?")) : "");
 
     if (!targetUrl.startsWith("http://") && !targetUrl.startsWith("https://")) {
