@@ -5,7 +5,7 @@ const requireFromRouter = createRequire(
   path.resolve(__dirname, "../../../router/package.json"),
 );
 const sharp = requireFromRouter("sharp");
-const pool = require("../../../../services/sql");
+const pool = require("../../../services/sql");
 const { compressVideo, getFirstFrame } = require("../../../services/ffmpeg");
 const storage = require("../../../services/storage");
 
